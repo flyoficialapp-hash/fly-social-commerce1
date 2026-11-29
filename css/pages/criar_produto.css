@@ -1,0 +1,22 @@
+.header { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background: rgba(3,7,18,0.85); backdrop-filter: blur(20px); position: sticky; top: 0; z-index: 100; }
+.header-title { font-size: 1.2rem; font-weight: bold; display: flex; align-items: center; gap: 10px; color: white;}
+.header-title img { height: 30px; border-radius: 5px;}
+.form-container { padding: 15px; padding-bottom: 170px; }
+.upload-box { border: 2px dashed var(--glass-border); border-radius: 15px; height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--text-muted); cursor: pointer; background: rgba(255,255,255,0.02); position: relative; overflow: hidden; margin-bottom: 20px; transition: 0.3s; }
+.upload-box:active { border-color: var(--neon); background: rgba(0,204,255,0.05); }
+.upload-box input { position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 10;}
+.upload-box i { font-size: 2.5rem; color: var(--neon); margin-bottom: 10px; }
+.preview-image { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; display: none; z-index: 5;}
+.input-row { display: flex; gap: 15px; }
+.input-row .input-group { flex: 1; }
+.input-group input, .input-group textarea, .input-group select { font-size: 16px !important; /* Fix iOS Zoom */ }
+.toggle-group { display: flex; justify-content: space-between; align-items: center; background: var(--glass-bg); padding: 15px; border-radius: 12px; border: 1px solid var(--glass-border); margin-bottom: 15px; }
+.toggle-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #333; transition: .4s; border-radius: 34px; }
+.slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+input:checked + .slider { background-color: var(--primary); box-shadow: 0 0 10px var(--primary); }
+input:checked + .slider:before { transform: translateX(24px); }
+.btn-publish { position: fixed; bottom: 70px; left: 0; width: 100%; padding: 15px 20px; padding-bottom: calc(15px + env(safe-area-inset-bottom)); background: rgba(3, 7, 18, 0.95); backdrop-filter: blur(10px); border-top: 1px solid var(--glass-border); z-index: 999;}
+select.input-glass { background-color: #0a1f44; color: white; }
+select.input-glass option { background-color: #0a1f44; color: white; }

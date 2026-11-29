@@ -1,0 +1,49 @@
+.header { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .header-title { font-size: 1.2rem; font-weight: bold; display: flex; align-items: center; gap: 10px; color: white;}
+    .header-title img { height: 30px; border-radius: 5px;}
+    .settings-container { padding: 15px 15px 90px 15px; display: flex; flex-direction: column; gap: 20px; }
+    .settings-group { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 15px; overflow: hidden; }
+    .settings-group-title { font-size: 0.8rem; color: var(--neon); font-weight: bold; margin-bottom: -5px; margin-left: 10px; text-transform: uppercase; letter-spacing: 1px;}
+    .settings-item { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: 0.2s; }
+    .settings-item:last-child { border-bottom: none; }
+    .settings-item:hover { background: rgba(255,255,255,0.05); }
+    .settings-item-left { display: flex; align-items: center; gap: 15px; }
+    .settings-icon { width: 35px; height: 35px; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 1rem; }
+    .icon-blue { background: rgba(0, 204, 255, 0.1); color: var(--neon); }
+    .icon-red { background: rgba(255, 51, 102, 0.1); color: var(--danger); }
+    .icon-purple { background: rgba(168, 85, 247, 0.1); color: #a855f7; }
+    .icon-green { background: rgba(0, 230, 118, 0.1); color: var(--success); }
+    .icon-gold { background: rgba(255, 215, 0, 0.1); color: #ffd700; }
+    .icon-orange { background: rgba(255, 165, 0, 0.1); color: #ffa500; }
+    .settings-text h4 { font-size: 0.95rem; color: white; margin-bottom: 3px; }
+    .settings-text p { font-size: 0.75rem; color: var(--text-muted); }
+    .settings-item i.chevron { color: var(--text-muted); font-size: 0.9rem; }
+    
+    .toggle-switch { position: relative; display: inline-block; width: 45px; height: 24px; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #333; transition: .4s; border-radius: 34px; }
+    .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+    input:checked + .slider { background-color: var(--primary); }
+    input:checked + .slider:before { transform: translateX(21px); }
+    
+    select.input-glass { background-color: #0a1f44; color: white; appearance: none; padding: 10px; border-radius: 8px; border: 1px solid var(--neon); width: 120px; font-size: 0.85rem; outline: none;}
+    select.input-glass option { background-color: #0a1f44; color: white; }
+
+    /* MODAIS */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 2000; display: none; justify-content: center; align-items: center; padding: 20px; }
+    .modal-content { background: var(--bg-color); border: 1px solid var(--neon); border-radius: 20px; width: 100%; max-width: 400px; padding: 20px; box-shadow: 0 0 30px rgba(0, 204, 255, 0.2); max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .modal-header h3 { color: var(--neon); font-size: 1.1rem; }
+    .modal-header i { cursor: pointer; font-size: 1.5rem; color: var(--text-muted); }
+    .modal-footer { display: flex; gap: 10px; margin-top: 20px; }
+    .btn-cancel { flex: 1; padding: 12px; border-radius: 10px; background: transparent; border: 1px solid var(--glass-border); color: white; font-weight: bold; cursor: pointer; }
+    .btn-save { flex: 2; padding: 12px; border-radius: 10px; background: linear-gradient(90deg, var(--primary), var(--neon)); border: none; color: white; font-weight: bold; cursor: pointer; }
+    .btn-danger { flex: 2; padding: 12px; border-radius: 10px; background: var(--danger); border: none; color: white; font-weight: bold; cursor: pointer; }
+    
+    .terms-text { font-size: 0.85rem; color: #ccc; line-height: 1.5; margin-bottom: 15px; }
+    .terms-text strong { color: white; }
+
+    /* MEDIDOR DE FORÇA DE SENHA */
+    .password-strength-container { display: flex; gap: 5px; margin-top: 8px; }
+    .strength-bar { height: 4px; flex: 1; background: #333; border-radius: 2px; transition: 0.3s; }
+    .strength-text { font-size: 0.75rem; margin-top: 5px; text-align: right; font-weight: bold; }
