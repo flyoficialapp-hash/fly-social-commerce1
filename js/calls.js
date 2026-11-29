@@ -22,7 +22,7 @@
       font-family: 'Inter', sans-serif;
     `;
     overlay.innerHTML = `
-      <img id="flyIncomingAvatar" src="default-avatar.png" style="
+      <img id="flyIncomingAvatar" src="../assets/default-avatar.png" style="
         width: 130px; height: 130px; border-radius: 50%; object-fit: cover;
         border: 3px solid #00ccff; box-shadow: 0 0 30px rgba(0,204,255,0.6);
         animation: flyCallPulse 1.5s infinite;
@@ -78,7 +78,7 @@
       .eq('id', call.caller_id)
       .single();
 
-    document.getElementById('flyIncomingAvatar').src = profile?.avatar_url || 'default-avatar.png';
+    document.getElementById('flyIncomingAvatar').src = profile?.avatar_url || '../assets/default-avatar.png';
     document.getElementById('flyIncomingName').innerText = profile?.username || 'Alguém';
     document.getElementById('flyIncomingType').innerText = call.type === 'video' ? 'Chamada de vídeo...' : 'Chamada de voz...';
     document.getElementById('flyIncomingCallOverlay').style.display = 'flex';
@@ -93,10 +93,14 @@
     incomingCall = null;
   }
 
-  function acceptIncomingCall() {
+  async function acceptIncomingCall() {
     if (!incomingCall) return;
     const call = incomingCall;
     hideIncomingCall();
+    
+    // ✅ Atualiza o estado para 'accepted' ANTES de redirecionar
+    await supabaseClient.from('calls').update({ status: 'accepted' }).eq('id', call.id);
+    
     window.location.href = `chamada.html?user_id=${call.caller_id}&type=${call.type}&call_id=${call.id}&role=receiver`;
   }
 
@@ -134,9 +138,6 @@
       .subscribe();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCallListener);
-  } else {
-    initCallListener();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCallListener);
+  else initCallListener();
 })();
