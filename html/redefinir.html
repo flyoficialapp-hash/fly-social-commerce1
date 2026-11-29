@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#030712">
+  <title>FLY · Nova Palavra-passe</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/index.css">
+</head>
+<body class="page-auth">
+
+  <div class="offline-banner" id="offlineBanner" role="alert">
+    <i class="fa-solid fa-wifi"></i>
+    <span>Sem ligação à internet. Verifica a tua rede.</span>
+  </div>
+
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <div class="bg-animated" aria-hidden="true">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="login-wrapper login-wrapper--compact">
+
+    <div class="glass-panel login-panel" id="authCard">
+      <div class="panel-border" aria-hidden="true"></div>
+      <div class="panel-inner">
+
+        <div class="panel-logo">
+          <img src="../assets/logo.png" alt="FLY" class="logo-img">
+        </div>
+
+        <h2 class="auth-title">Definir Nova Palavra-passe</h2>
+        <p class="auth-subtitle">Escolhe uma palavra-passe forte. Mínimo 6 caracteres.</p>
+
+        <div class="recovery-timeline" aria-hidden="true">
+          <div class="tl-step done">
+            <span class="tl-dot"><i class="fa-solid fa-check"></i></span>
+            <span class="tl-label">E-mail</span>
+          </div>
+          <span class="tl-line done"></span>
+          <div class="tl-step done">
+            <span class="tl-dot"><i class="fa-solid fa-check"></i></span>
+            <span class="tl-label">Caixa</span>
+          </div>
+          <span class="tl-line done"></span>
+          <div class="tl-step active">
+            <span class="tl-dot"><i class="fa-solid fa-key"></i></span>
+            <span class="tl-label">Nova senha</span>
+          </div>
+        </div>
+
+        <form id="resetForm" novalidate>
+          <div class="input-group-floating">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" id="newPassword" placeholder=" " autocomplete="new-password" required minlength="6">
+            <label>Nova Palavra-passe</label>
+            <i class="fa-solid fa-eye-slash toggle-password" onclick="togglePassword('newPassword', this)" role="button" tabindex="0" aria-label="Mostrar palavra-passe"></i>
+            <span class="input-line" aria-hidden="true"></span>
+          </div>
+          <span class="caps-warning" id="resetCaps" aria-live="polite">
+            <i class="fa-solid fa-triangle-exclamation"></i> Caps Lock está ligado
+          </span>
+
+          <div class="strength-meter" id="resetStrength" data-strength="0">
+            <div class="strength-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span class="strength-label" id="resetStrengthLabel">Força da palavra-passe</span>
+          </div>
+
+          <ul class="password-reqs" id="resetReqs" aria-live="polite">
+            <li data-req="len"><i class="fa-solid fa-circle"></i> Mínimo 8 caracteres</li>
+            <li data-req="upper"><i class="fa-solid fa-circle"></i> Uma letra maiúscula</li>
+            <li data-req="digit"><i class="fa-solid fa-circle"></i> Um número</li>
+            <li data-req="special"><i class="fa-solid fa-circle"></i> Um símbolo (!@#$...)</li>
+          </ul>
+
+          <div class="input-group-floating">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" id="confirmPassword" placeholder=" " autocomplete="new-password" required>
+            <label>Confirmar Palavra-passe</label>
+            <span class="input-line" aria-hidden="true"></span>
+            <span class="field-status" id="confirmStatus" aria-live="polite"></span>
+          </div>
+
+          <button type="submit" class="btn-primary-glow" id="btnReset" disabled>
+            <span class="btn-text">Guardar Nova Senha <i class="fa-solid fa-check"></i></span>
+          </button>
+
+          <div class="redirect-countdown" id="redirectCountdown" hidden>
+            <i class="fa-solid fa-circle-check"></i>
+            A redirecionar em <strong id="redirectSecs">3</strong>s...
+          </div>
+        </form>
+
+        <div id="message" class="auth-message" role="status" aria-live="polite"></div>
+
+      </div>
+    </div>
+
+    <footer class="auth-footer">
+      <span>© 2026 FLY</span>
+      <span class="dot">·</span>
+      <a href="#">Termos</a>
+      <span class="dot">·</span>
+      <a href="#">Privacidade</a>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/pages/redefinir.part1.js"></script>
+</body>
+</html>

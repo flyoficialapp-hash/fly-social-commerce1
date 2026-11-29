@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLY - Chamada</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <link rel="stylesheet" href="../css/pages/chamada.css">
+</head>
+<body>
+  <div class="bg-glow"></div>
+  
+  <div class="voice-ui" id="voiceUI">
+    <div class="top-bar"><i class="fa-solid fa-chevron-down" onclick="endCall()"></i><i class="fa-solid fa-expand"></i></div>
+    <div class="avatar-container"><div class="pulse-ring"></div><div class="pulse-ring"></div><div class="pulse-ring"></div><img id="voiceAvatar" src="../assets/default-avatar.png" class="call-avatar"></div>
+    <div class="call-info">
+      <h2 id="voiceName">A ligar... <i class="fa-solid fa-circle-check" style="color: var(--neon); font-size: 1rem;"></i></h2>
+      <p>Chamada de voz...</p>
+      <div class="call-timer" id="voiceTimer">00:00</div>
+    </div>
+    <div class="voice-controls">
+      <div class="btn-ctrl-voice btn-mute" id="btnMuteVoice" onclick="toggleMute()"><div class="icon-circle"><i class="fa-solid fa-microphone"></i></div><span>Silenciar</span></div>
+      <div class="btn-ctrl-voice btn-end-call" onclick="endCall()"><div class="icon-circle"><i class="fa-solid fa-phone-slash"></i></div><span>Desligar</span></div>
+    </div>
+  </div>
+
+  <div class="video-ui" id="videoUI">
+    <video id="remoteVideo" autoplay playsinline></video>
+    <div class="remote-placeholder" id="remotePlaceholder"><img id="remoteVideoAvatar" src="../assets/default-avatar.png" style="width:120px; height:120px; border-radius:50%; opacity:0.5;"></div>
+    <div class="local-video-container">
+      <video id="localVideo" autoplay playsinline muted></video>
+      <div class="local-video-placeholder" id="localVideoPlaceholder"><i class="fa-solid fa-video-slash"></i></div>
+    </div>
+    <div class="video-top-right">
+      <div class="timer-pill"><div class="dot"></div> <span id="videoTimer">00:00</span></div>
+      <div class="btn-menu-dots" onclick="alert('Menu de opções da chamada em breve.')"><i class="fa-solid fa-ellipsis-vertical"></i></div>
+    </div>
+    <div class="video-controls-bar">
+      <div class="btn-ctrl-vid active" id="btnVideoCam" onclick="toggleVideo()"><div class="icon-circle"><i class="fa-solid fa-video"></i></div><span>Câmara</span></div>
+      <div class="btn-ctrl-vid" id="btnMuteVideo" onclick="toggleMute()"><div class="icon-circle"><i class="fa-solid fa-microphone"></i></div><span>Microfone</span></div>
+      <div class="btn-ctrl-vid end" onclick="endCall()"><div class="icon-circle"><i class="fa-solid fa-phone-slash"></i></div><span>Desligar</span></div>
+      <div class="btn-ctrl-vid" onclick="switchCamera()"><div class="icon-circle"><i class="fa-solid fa-camera-rotate"></i></div><span>Inverter</span></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/pages/chamada.part1.js"></script>
+</body>
+</html>

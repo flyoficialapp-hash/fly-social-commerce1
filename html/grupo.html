@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#030712">
+  <title>FLY · Chat do Grupo</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/grupos.css">
+</head>
+<body class="page-grupo-chat">
+
+  <header class="chat-header-g">
+    <a href="grupos.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+    <img id="groupAvatar" src="../assets/default-avatar.png" class="group-avatar-header">
+    <div class="group-info-header">
+      <h2 id="groupNameHeader">Grupo</h2>
+      <span id="groupMembersHeader">0 membros</span>
+    </div>
+    <button class="btn-info-g" onclick="showGroupInfo()"><i class="fa-solid fa-circle-info"></i></button>
+  </header>
+
+  <!-- BARRA ADMIN (Só aparece para admins/criadores) -->
+  <div class="admin-actions-g" id="adminActionsBar" style="display:none;">
+    <button class="admin-action-btn" onclick="openEditGroupModal()">
+      <i class="fa-solid fa-pen"></i> Editar Grupo
+    </button>
+    <button class="admin-action-btn" onclick="openAddMembersModal()">
+      <i class="fa-solid fa-user-plus"></i> Adicionar Membros
+    </button>
+  </div>
+
+  <div class="messages-container" id="messagesContainer">
+    <div class="empty-msg">
+      <i class="fa-solid fa-comments"></i>
+      <p>Sê o primeiro a falar!</p>
+    </div>
+  </div>
+
+  <div class="chat-input-area-g">
+    <button class="attach-btn-g" onclick="document.getElementById('groupMediaInput').click()">
+      <i class="fa-solid fa-image"></i>
+    </button>
+    <input type="file" id="groupMediaInput" accept="image/*,video/*" style="display:none" onchange="sendGroupMedia(event)">
+    <input type="text" id="groupMessageInput" placeholder="Escreve uma mensagem..." 
+           onkeydown="if(event.key==='Enter') sendGroupMessage()">
+    <button class="send-btn-g" onclick="sendGroupMessage()">
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
+  </div>
+
+  <!-- MODAL: EDITAR GRUPO -->
+  <div class="modal-g" id="editGroupModal" onclick="closeEditGroupModal(event)">
+    <div class="modal-g-content" onclick="event.stopPropagation()">
+      <div class="modal-g-header">
+        <h2><i class="fa-solid fa-pen"></i> Editar Grupo</h2>
+        <i class="fa-solid fa-xmark" onclick="closeEditGroupModal()"></i>
+      </div>
+
+      <div class="group-cover-picker" onclick="document.getElementById('editCoverInput').click()">
+        <img id="editCoverPreview" src="">
+        <div class="cover-placeholder" id="editCoverPlaceholder">
+          <i class="fa-solid fa-image"></i>
+          <span>Alterar capa</span>
+        </div>
+        <input type="file" id="editCoverInput" accept="image/*" style="display:none" onchange="previewEditCover(event)">
+      </div>
+
+      <div class="edit-avatar-row">
+        <div class="edit-avatar-wrapper" onclick="document.getElementById('editAvatarInput').click()">
+          <img id="editAvatarPreview" src="../assets/default-avatar.png">
+          <div class="edit-avatar-overlay"><i class="fa-solid fa-camera"></i></div>
+          <input type="file" id="editAvatarInput" accept="image/*" style="display:none" onchange="previewEditAvatar(event)">
+        </div>
+        <span class="edit-avatar-hint">Toca no avatar para o alterar.</span>
+      </div>
+
+      <div class="form-g">
+        <label>Nome do Grupo *</label>
+        <input type="text" id="editGroupName" maxlength="60" placeholder="Nome do grupo">
+
+        <label>Descrição</label>
+        <textarea id="editGroupDesc" maxlength="300" rows="3" placeholder="Sobre o que é o grupo?"></textarea>
+
+        <label class="check-private">
+          <input type="checkbox" id="editGroupPrivate">
+          <span class="check-box-g" aria-hidden="true"></span>
+          <span>Grupo privado (só entra quem for convidado)</span>
+        </label>
+      </div>
+
+      <button class="btn-create-g" id="btnSaveGroup" onclick="saveGroupInfo()">
+        <span>Guardar Alterações</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADICIONAR MEMBROS -->
+  <div class="modal-g" id="addMembersModal" onclick="closeAddMembersModal(event)">
+    <div class="modal-g-content" onclick="event.stopPropagation()">
+      <div class="modal-g-header">
+        <h2><i class="fa-solid fa-user-plus"></i> Adicionar Membros</h2>
+        <i class="fa-solid fa-xmark" onclick="closeAddMembersModal()"></i>
+      </div>
+
+      <div class="search-bar-g" style="margin: 0 0 12px 0;">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchMembers" placeholder="Procurar amigos..." oninput="filterMemberList(this.value)">
+      </div>
+
+      <div class="member-list-modal" id="memberListModal">
+        <div class="member-empty"><i class="fa-solid fa-spinner fa-spin"></i><p>A carregar amigos...</p></div>
+      </div>
+
+      <button class="btn-create-g" id="btnAddMembers" onclick="addSelectedMembers()" disabled>
+        <span>Adicionar</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/pages/grupo.part1.js"></script>
+
+  <!-- LÓGICA ADMIN (Editar/Adicionar) -->
+  <script>
+    let _grpId = null;
+    let _grpMe = null;
+    let _grpIsAdmin = false;
+    let _grpData = null;
+    let _grpEditAvatarFile = null;
+    let _grpEditCoverFile = null;
+    let _grpFriendsCache = [];
+    let _grpExistingMembers = [];
+    let _grpSelectedMembers = new Set();
+
+    function _flyToast(msg, type) {
+      if (typeof showToast === 'function') showToast(msg, type || 'success');
+      else console.log('[FLY]', type || 'info', msg);
+    }
+
+    function _escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    (async function initGroupAdminFeatures() {
+      try {
+        _grpId = new URLSearchParams(window.location.search).get('id');
+        if (!_grpId) return;
+
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (!session) return;
+        _grpMe = session.user.id;
+
+        const { data: group, error: gErr } = await supabaseClient
+          .from('groups')
+          .select('*')
+          .eq('id', _grpId)
+          .maybeSingle();
+        if (gErr || !group) return;
+        _grpData = group;
+
+        const { data: myMembership } = await supabaseClient
+          .from('group_members')
+          .select('role')
+          .eq('group_id', _grpId)
+          .eq('user_id', _grpMe)
+          .maybeSingle();
+
+        const isCreator = group.created_by === _grpMe;
+        const isAdminRole = myMembership && (myMembership.role === 'admin' || myMembership.role === 'owner');
+        _grpIsAdmin = !!(isCreator || isAdminRole);
+
+        if (_grpIsAdmin) {
+          const bar = document.getElementById('adminActionsBar');
+          if (bar) bar.style.display = 'flex';
+        }
+      } catch (e) {
+        console.warn('Admin init error:', e);
+      }
+    })();
+
+    /* ─── EDITAR GRUPO ─── */
+    function openEditGroupModal() {
+      if (!_grpIsAdmin || !_grpData) { _flyToast('Sem permissões.', 'error'); return; }
+      _grpEditAvatarFile = null;
+      _grpEditCoverFile = null;
+
+      document.getElementById('editGroupName').value = _grpData.name || '';
+      document.getElementById('editGroupDesc').value = _grpData.description || '';
+      document.getElementById('editGroupPrivate').checked = !!_grpData.is_private;
+
+      const coverPreview = document.getElementById('editCoverPreview');
+      const coverPlaceholder = document.getElementById('editCoverPlaceholder');
+      if (_grpData.cover_url) {
+        coverPreview.src = _grpData.cover_url;
+        coverPreview.style.display = 'block';
+        coverPlaceholder.style.display = 'none';
+      } else {
+        coverPreview.src = '';
+        coverPreview.style.display = 'none';
+        coverPlaceholder.style.display = 'flex';
+      }
+
+      document.getElementById('editAvatarPreview').src = _grpData.avatar_url || '../assets/default-avatar.png';
+      document.getElementById('editGroupModal').classList.add('open');
+    }
+
+    function closeEditGroupModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      document.getElementById('editGroupModal').classList.remove('open');
+    }
+
+    function previewEditAvatar(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      _grpEditAvatarFile = file;
+      document.getElementById('editAvatarPreview').src = URL.createObjectURL(file);
+    }
+
+    function previewEditCover(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      _grpEditCoverFile = file;
+      const preview = document.getElementById('editCoverPreview');
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = 'block';
+      document.getElementById('editCoverPlaceholder').style.display = 'none';
+    }
+
+    async function saveGroupInfo() {
+      const btn = document.getElementById('btnSaveGroup');
+      const name = document.getElementById('editGroupName').value.trim();
+      const desc = document.getElementById('editGroupDesc').value.trim();
+      const priv = document.getElementById('editGroupPrivate').checked;
+
+      if (!name) { _flyToast('O nome é obrigatório.', 'error'); return; }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> A guardar...';
+
+      try {
+        let avatarUrl = _grpData.avatar_url || null;
+        let coverUrl = _grpData.cover_url || null;
+
+        if (_grpEditAvatarFile) {
+          const ext = _grpEditAvatarFile.name.split('.').pop();
+          const path = `groups/${_grpId}/avatar_${Date.now()}.${ext}`;
+          const { error: upErr } = await supabaseClient.storage.from('fly_bucket').upload(path, _grpEditAvatarFile, { upsert: true });
+          if (upErr) throw upErr;
+          const { data: pub } = supabaseClient.storage.from('fly_bucket').getPublicUrl(path);
+          avatarUrl = pub.publicUrl;
+        }
+
+        if (_grpEditCoverFile) {
+          const ext = _grpEditCoverFile.name.split('.').pop();
+          const path = `groups/${_grpId}/cover_${Date.now()}.${ext}`;
+          const { error: upErr } = await supabaseClient.storage.from('fly_bucket').upload(path, _grpEditCoverFile, { upsert: true });
+          if (upErr) throw upErr;
+          const { data: pub } = supabaseClient.storage.from('fly_bucket').getPublicUrl(path);
+          coverUrl = pub.publicUrl;
+        }
+
+        const { error: updErr } = await supabaseClient
+          .from('groups')
+          .update({ name, description: desc, is_private: priv, avatar_url: avatarUrl, cover_url: coverUrl })
+          .eq('id', _grpId);
+        if (updErr) throw updErr;
+
+        _grpData = { ..._grpData, name, description: desc, is_private: priv, avatar_url: avatarUrl, cover_url: coverUrl };
+
+        const nameHeader = document.getElementById('groupNameHeader');
+        if (nameHeader) nameHeader.textContent = name;
+        const avatarHeader = document.getElementById('groupAvatar');
+        if (avatarHeader && avatarUrl) avatarHeader.src = avatarUrl;
+
+        _flyToast('Grupo atualizado!', 'success');
+        closeEditGroupModal();
+      } catch (e) {
+        console.error(e);
+        _flyToast(e.message || 'Erro ao guardar.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Guardar Alterações</span>';
+      }
+    }
+
+    /* ─── ADICIONAR MEMBROS ─── */
+    async function openAddMembersModal() {
+      if (!_grpIsAdmin) { _flyToast('Sem permissões.', 'error'); return; }
+      _grpSelectedMembers.clear();
+      _grpFriendsCache = [];
+      _grpExistingMembers = [];
+
+      document.getElementById('addMembersModal').classList.add('open');
+      document.getElementById('searchMembers').value = '';
+      const list = document.getElementById('memberListModal');
+      list.innerHTML = '<div class="member-empty"><i class="fa-solid fa-spinner fa-spin"></i><p>A carregar amigos...</p></div>';
+      document.getElementById('btnAddMembers').disabled = true;
+
+      try {
+        const { data: friendships } = await supabaseClient
+          .from('friendships')
+          .select('requester_id, addressee_id')
+          .eq('status', 'aceite')
+          .or(`requester_id.eq.${_grpMe},addressee_id.eq.${_grpMe}`);
+
+        const friendIds = (friendships || []).map(f => f.requester_id === _grpMe ? f.addressee_id : f.requester_id);
+        const { data: members } = await supabaseClient.from('group_members').select('user_id').eq('group_id', _grpId);
+        _grpExistingMembers = (members || []).map(m => m.user_id);
+        const availableIds = friendIds.filter(id => !_grpExistingMembers.includes(id));
+
+        if (availableIds.length === 0) {
+          list.innerHTML = '<div class="member-empty"><i class="fa-solid fa-user-group"></i><p>Todos os teus amigos já estão no grupo.</p></div>';
+          return;
+        }
+
+        const { data: profiles, error: pErr } = await supabaseClient
+          .from('profiles')
+          .select('id, username, avatar_url, is_premium')
+          .in('id', availableIds);
+        if (pErr) throw pErr;
+
+        _grpFriendsCache = profiles || [];
+        renderMemberList(_grpFriendsCache);
+      } catch (e) {
+        console.error(e);
+        list.innerHTML = '<div class="member-empty"><i class="fa-solid fa-triangle-exclamation"></i><p>Erro ao carregar amigos.</p></div>';
+      }
+    }
+
+    function renderMemberList(items) {
+      const list = document.getElementById('memberListModal');
+      if (!items || items.length === 0) {
+        list.innerHTML = '<div class="member-empty"><i class="fa-solid fa-user-group"></i><p>Sem amigos para adicionar.</p></div>';
+        return;
+      }
+      list.innerHTML = items.map(p => `
+        <label class="member-item">
+          <img src="${_escapeHtml(p.avatar_url || '../assets/default-avatar.png')}" alt="">
+          <div class="member-info">
+            <strong>${_escapeHtml(p.username || 'Utilizador')} ${p.is_premium ? '<i class="fa-solid fa-crown" style="color:#ffd700;font-size:0.7rem;"></i>' : ''}</strong>
+          </div>
+          <input type="checkbox" class="member-checkbox" data-uid="${p.id}" ${_grpSelectedMembers.has(p.id) ? 'checked' : ''} onchange="toggleMemberSelection('${p.id}', this.checked)">
+          <span class="member-check-ui" aria-hidden="true"></span>
+        </label>
+      `).join('');
+      updateAddMembersButton();
+    }
+
+    function filterMemberList(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) { renderMemberList(_grpFriendsCache); return; }
+      const filtered = _grpFriendsCache.filter(p => (p.username || '').toLowerCase().includes(q));
+      renderMemberList(filtered);
+    }
+
+    function toggleMemberSelection(uid, checked) {
+      if (checked) _grpSelectedMembers.add(uid);
+      else _grpSelectedMembers.delete(uid);
+      updateAddMembersButton();
+    }
+
+    function updateAddMembersButton() {
+      const btn = document.getElementById('btnAddMembers');
+      if (!btn) return;
+      if (_grpSelectedMembers.size === 0) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>Adicionar</span>';
+      } else {
+        btn.disabled = false;
+        const n = _grpSelectedMembers.size;
+        btn.innerHTML = `<span>Adicionar ${n} membro${n > 1 ? 's' : ''}</span>`;
+      }
+    }
+
+    async function addSelectedMembers() {
+      if (_grpSelectedMembers.size === 0) return;
+      const btn = document.getElementById('btnAddMembers');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> A adicionar...';
+
+      try {
+        const rows = Array.from(_grpSelectedMembers).map(uid => ({
+          group_id: _grpId,
+          user_id: uid,
+          role: 'member'
+        }));
+        const { error } = await supabaseClient.from('group_members').insert(rows);
+        if (error) throw error;
+
+        const n = rows.length;
+        _flyToast(`${n} membro${n > 1 ? 's' : ''} adicionado${n > 1 ? 's' : ''}!`, 'success');
+        closeAddMembersModal();
+      } catch (e) {
+        console.error(e);
+        _flyToast(e.message || 'Erro ao adicionar membros.', 'error');
+        btn.disabled = false;
+        updateAddMembersButton();
+      }
+    }
+
+    function closeAddMembersModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      document.getElementById('addMembersModal').classList.remove('open');
+      _grpSelectedMembers.clear();
+    }
+  </script>
+</body>
+</html>

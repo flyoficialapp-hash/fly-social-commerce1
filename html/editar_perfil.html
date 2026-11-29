@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>FLY - Editar Perfil</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/editar_perfil.css">
+</head>
+<body>
+
+  <header class="header">
+    <i class="fa-solid fa-arrow-left" onclick="window.location.href='configuracoes.html'"></i>
+    <div class="header-title">Editar Perfil</div>
+    <div style="width: 24px;"></div>
+  </header>
+
+  <div class="edit-container">
+    
+    <!-- SECÇÃO DE FOTO DE CAPA E AVATAR -->
+    <div class="media-upload-section">
+      <div class="cover-upload-box">
+        <img id="coverPreview" src="https://via.placeholder.com/800x300/0a1f44/00ccff?text=Capa" alt="Capa">
+        <input type="file" id="coverInput" accept="image/*" style="display: none;" onchange="previewCover(event)">
+        <button class="btn-upload-cover" onclick="document.getElementById('coverInput').click()">
+          <i class="fa-solid fa-camera"></i> Mudar Capa
+        </button>
+      </div>
+
+      <div class="avatar-upload-box">
+        <img id="avatarPreview" class="avatar-preview" src="../assets/default-avatar.png">
+        <input type="file" id="avatarInput" accept="image/*" style="display: none;" onchange="previewAvatar(event)">
+        <button class="btn-upload-avatar" onclick="document.getElementById('avatarInput').click()">
+          <i class="fa-solid fa-camera"></i> Mudar Foto de Perfil
+        </button>
+      </div>
+    </div>
+
+    <p class="section-title"><i class="fa-solid fa-user"></i> Informações Básicas</p>
+    <div class="input-group">
+      <label>Nome de Utilizador</label>
+      <input type="text" id="editUsername" class="input-glass" placeholder="O teu nome...">
+    </div>
+    
+    <div class="input-group">
+      <label>Biografia</label>
+      <textarea id="editBio" class="input-glass" rows="3" placeholder="Fala um pouco sobre ti..."></textarea>
+    </div>
+
+    <div class="input-group">
+      <label><i class="fa-solid fa-globe"></i> Idioma Nativo (para traduções)</label>
+      <select id="editLanguage" class="input-glass"></select>
+    </div>
+
+    <p class="section-title" style="margin-top: 30px;"><i class="fa-solid fa-link"></i> Redes Sociais</p>
+    <div class="input-group">
+      <label><i class="fa-brands fa-instagram"></i> Instagram (Link)</label>
+      <input type="url" id="editInstagram" class="input-glass" placeholder="https://instagram.com/oteuuser">
+    </div>
+    <div class="input-group">
+      <label><i class="fa-brands fa-whatsapp"></i> WhatsApp (Link)</label>
+      <input type="url" id="editWhatsapp" class="input-glass" placeholder="https://wa.me/2449xxxxxxxx">
+    </div>
+    <div class="input-group">
+      <label><i class="fa-brands fa-facebook"></i> Facebook (Link)</label>
+      <input type="url" id="editFacebook" class="input-glass" placeholder="https://facebook.com/oteuperfil">
+    </div>
+
+    <button class="btn-save" onclick="saveProfile()" id="btnSaveProfile">
+      <i class="fa-solid fa-check"></i> Guardar Alterações
+    </button>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/pages/editar_perfil.part1.js"></script>
+</body>
+</html>

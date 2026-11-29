@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FLY - Explorar</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .explore-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .explore-header h1 { font-size: 1.5rem; color: white; }
+    .explore-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 20px; padding-bottom: 120px; }
+    .explore-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 20px; padding: 25px 15px; text-align: center; cursor: pointer; transition: 0.3s; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; }
+    .explore-card:hover { background: rgba(255,255,255,0.05); transform: translateY(-3px); border-color: var(--neon); }
+    .explore-icon { width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.8rem; }
+    .explore-card span { color: white; font-weight: bold; font-size: 1rem; }
+  </style>
+</head>
+<body>
+
+  <header class="explore-header">
+    <h1>Explorar</h1>
+    <i class="fa-solid fa-magnifying-glass" style="font-size: 1.5rem; color: white; cursor: pointer;" onclick="window.location.href='lista_usuarios.html?type=pesquisa'"></i>
+  </header>
+
+  <div class="explore-grid">
+    <a href="mercado.html" class="explore-card">
+      <div class="explore-icon" style="background: rgba(0, 204, 255, 0.2); color: var(--neon);"><i class="fa-solid fa-bag-shopping"></i></div>
+      <span>Mercado</span>
+    </a>
+
+    <a href="chat.html" class="explore-card">
+      <div class="explore-icon" style="background: rgba(0, 230, 118, 0.2); color: var(--success);"><i class="fa-solid fa-comment-dots"></i></div>
+      <span>Chat</span>
+    </a>
+
+    <a href="gerenciar_vendas.html" class="explore-card">
+      <div class="explore-icon" style="background: rgba(255, 215, 0, 0.2); color: #ffd700;"><i class="fa-solid fa-briefcase"></i></div>
+      <span>Negócios</span>
+    </a>
+
+    <a href="favoritos.html" class="explore-card">
+      <div class="explore-icon" style="background: rgba(255, 51, 102, 0.2); color: var(--danger);"><i class="fa-solid fa-bookmark"></i></div>
+      <span>Guardados</span>
+    </a>
+
+    <a href="premium.html" class="explore-card">
+      <div class="explore-icon" style="background: rgba(168, 85, 247, 0.2); color: #a855f7;"><i class="fa-solid fa-crown"></i></div>
+      <span>Premium</span>
+    </a>
+
+    <a href="compras.html" class="explore-card">
+      <div class="explore-icon" style="background: rgba(255, 165, 0, 0.2); color: #ffa500;"><i class="fa-solid fa-box-open"></i></div>
+      <span>Compras</span>
+    </a>
+
+    <!-- NOVO BOTÃO DE GRUPOS ADICIONADO AQUI -->
+    <a href="grupos.html" class="explore-card">
+      <div class="explore-icon" style="background: rgba(0, 204, 255, 0.15); color: #00ccff; box-shadow: 0 0 15px rgba(0,204,255,0.2);"><i class="fa-solid fa-users-rectangle"></i></div>
+      <span>Grupos</span>
+    </a>
+  </div>
+
+  <nav class="bottom-nav-new">
+    <a href="home.html" class="nav-item-new"><i class="fa-solid fa-house"></i><span>Início</span></a>
+    <a href="explorar.html" class="nav-item-new active"><i class="fa-solid fa-compass"></i><span>Explorar</span></a>
+    
+    <div class="nav-item-new create-btn-wrapper" onclick="window.location.href='home.html'">
+      <div class="create-btn"><i class="fa-solid fa-plus"></i></div>
+      <span>Criar</span>
+    </div>
+
+    <a href="duelos.html" class="nav-item-new"><i class="fa-solid fa-swords"></i><span>Battles</span></a>
+    <a href="perfil.html" class="nav-item-new"><i class="fa-regular fa-user"></i><span>Perfil</span></a>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+</body>
+</html>

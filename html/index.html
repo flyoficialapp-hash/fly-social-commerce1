@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#030712">
+  <title>FLY · Entrar</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/index.css">
+</head>
+<body class="page-auth">
+
+  <!-- OFFLINE BANNER -->
+  <div class="offline-banner" id="offlineBanner" role="alert">
+    <i class="fa-solid fa-wifi"></i>
+    <span>Sem ligação à internet. Verifica a tua rede.</span>
+  </div>
+
+  <!-- GREETING OVERLAY -->
+  <div class="success-overlay" id="successOverlay" aria-hidden="true">
+    <div class="success-card">
+      <div class="success-avatar" id="successAvatar">
+        <i class="fa-solid fa-user"></i>
+      </div>
+      <h3 class="success-name" id="successName">Olá!</h3>
+      <p class="success-msg">A entrar na arena...</p>
+      <div class="success-bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- CONFETTI LAYER -->
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <!-- Fundo Animado -->
+  <div class="bg-animated" aria-hidden="true">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="login-wrapper">
+
+    <!-- HERO VIDEO -->
+    <div class="gif-hero-container">
+      <video class="login-video" autoplay muted loop playsinline webkit-playsinline preload="metadata">
+        <source src="../assets/fundo_login.mp4" type="video/mp4">
+      </video>
+      <div class="hero-fade" aria-hidden="true"></div>
+      <div class="hero-brand" aria-hidden="true">
+        <span class="hero-brand-name">FLY</span>
+        <span class="hero-brand-tag">Onde o talento encontra a arena</span>
+      </div>
+    </div>
+
+    <!-- CARD -->
+    <div class="glass-panel login-panel" id="authCard">
+      <div class="panel-border" aria-hidden="true"></div>
+      <div class="panel-inner">
+
+        <!-- TOGGLE -->
+        <div class="auth-toggle-container">
+          <div class="auth-toggle" id="authToggle"></div>
+          <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuth('login')">
+            <i class="fa-solid fa-right-to-bracket"></i> Entrar
+          </button>
+          <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuth('register')">
+            <i class="fa-solid fa-user-plus"></i> Criar Conta
+          </button>
+        </div>
+
+        <h2 class="auth-title" id="authTitle">Bem-vindo de volta!</h2>
+
+        <!-- FORM LOGIN -->
+        <form id="loginForm" class="auth-form active-form" novalidate autocomplete="on">
+          <div class="input-group-floating">
+            <i class="fa-solid fa-envelope input-icon"></i>
+            <input type="email" id="email" placeholder=" " autocomplete="email" inputmode="email" spellcheck="false" required>
+            <label>E-mail</label>
+            <span class="input-line" aria-hidden="true"></span>
+          </div>
+
+          <div class="input-group-floating">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" id="password" placeholder=" " autocomplete="current-password" required>
+            <label>Palavra-passe</label>
+            <i class="fa-solid fa-eye-slash toggle-password" onclick="togglePassword('password', this)" role="button" tabindex="0" aria-label="Mostrar palavra-passe"></i>
+            <span class="input-line" aria-hidden="true"></span>
+          </div>
+          <span class="caps-warning" id="loginCaps" aria-live="polite">
+            <i class="fa-solid fa-triangle-exclamation"></i> Caps Lock está ligado
+          </span>
+
+          <div class="row-between">
+            <label class="check-terms compact">
+              <input type="checkbox" id="rememberEmail" checked>
+              <span class="check-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              </span>
+              <span>Lembrar-me</span>
+            </label>
+            <a class="forgot-link" href="recuperar.html">Esqueceste-te?</a>
+          </div>
+
+          <button type="submit" class="btn-primary-glow">
+            <span class="btn-text">Entrar <i class="fa-solid fa-arrow-right"></i></span>
+          </button>
+
+          <div class="form-foot">
+            <span class="secure-badge"><i class="fa-solid fa-shield-halved"></i> Ligação encriptada · PKCE</span>
+          </div>
+        </form>
+
+        <!-- FORM REGISTER -->
+        <form id="registerForm" class="auth-form" novalidate autocomplete="on">
+          <div class="input-group-floating">
+            <i class="fa-solid fa-user input-icon"></i>
+            <input type="text" id="username" placeholder=" " autocomplete="username" maxlength="20" minlength="3" spellcheck="false" pattern="[a-zA-Z0-9_]+" required>
+            <label>Nome de Utilizador</label>
+            <span class="input-line" aria-hidden="true"></span>
+            <span class="field-status" id="usernameStatus" aria-live="polite"></span>
+          </div>
+
+          <div class="input-group-floating">
+            <i class="fa-solid fa-envelope input-icon"></i>
+            <input type="email" id="regEmail" placeholder=" " autocomplete="email" inputmode="email" spellcheck="false" required>
+            <label>E-mail</label>
+            <span class="input-line" aria-hidden="true"></span>
+          </div>
+          <span class="email-suggestion" id="regEmailSuggest" aria-live="polite"></span>
+
+          <div class="input-group-floating">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" id="regPassword" placeholder=" " autocomplete="new-password" required minlength="6">
+            <label>Palavra-passe</label>
+            <i class="fa-solid fa-eye-slash toggle-password" onclick="togglePassword('regPassword', this)" role="button" tabindex="0" aria-label="Mostrar palavra-passe"></i>
+            <span class="input-line" aria-hidden="true"></span>
+          </div>
+
+          <div class="strength-meter" id="regStrength" data-strength="0">
+            <div class="strength-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span class="strength-label" id="regStrengthLabel">Força da palavra-passe</span>
+          </div>
+
+          <ul class="password-reqs" id="regReqs" aria-live="polite">
+            <li data-req="len"><i class="fa-solid fa-circle"></i> Mínimo 8 caracteres</li>
+            <li data-req="upper"><i class="fa-solid fa-circle"></i> Uma letra maiúscula</li>
+            <li data-req="digit"><i class="fa-solid fa-circle"></i> Um número</li>
+            <li data-req="special"><i class="fa-solid fa-circle"></i> Um símbolo (!@#$...)</li>
+          </ul>
+
+          <!-- HONEYPOT -->
+          <div class="honeypot" aria-hidden="true">
+            <label>Website</label>
+            <input type="text" id="honeypot" name="website" tabindex="-1" autocomplete="off">
+          </div>
+
+          <label class="check-terms">
+            <input type="checkbox" id="regTerms" required>
+            <span class="check-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </span>
+            <span>Concordo com os <a href="#" class="link-inline">Termos</a> e <a href="#" class="link-inline">Privacidade</a></span>
+          </label>
+
+          <button type="submit" class="btn-primary-glow">
+            <span class="btn-text">Criar Conta <i class="fa-solid fa-user-plus"></i></span>
+          </button>
+
+          <div class="form-foot">
+            <span class="secure-badge"><i class="fa-solid fa-bolt"></i> Leva menos de 20 segundos</span>
+          </div>
+        </form>
+
+        <!-- MESSAGE -->
+        <div id="message" class="auth-message" role="status" aria-live="polite"></div>
+
+      </div>
+    </div>
+
+    <footer class="auth-footer">
+      <span>© 2026 FLY</span>
+      <span class="dot">·</span>
+      <a href="#">Termos</a>
+      <span class="dot">·</span>
+      <a href="#">Privacidade</a>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/pages/index.part1.js"></script>
+</body>
+</html>

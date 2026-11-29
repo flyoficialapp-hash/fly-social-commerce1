@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLY - Criar Duelo</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/criar_duelo.css">
+</head>
+<body>
+
+  <header class="header">
+    <i class="fa-solid fa-arrow-left" onclick="window.history.back()"></i>
+    <div class="header-title"><i class="fa-solid fa-trophy" style="color:#ffd700; margin-right:5px;"></i> Criar Duelo</div>
+    <div style="width: 24px;"></div>
+  </header>
+
+  <div class="form-container">
+    <input type="text" id="question" class="question-input" placeholder="Ex: Praia ou Piscina?" maxlength="100">
+
+    <div class="options-container">
+      <div class="vs-divider">VS</div>
+      
+      <div class="option-box">
+        <label id="labelA">Opção A</label>
+        <div class="img-upload-box" id="boxA" onclick="document.getElementById('imgA').click()">
+          <input type="file" id="imgA" accept="image/*,video/*,audio/*" onchange="previewMedia(event, 'A')">
+          <div id="previewA" class="img-preview" style="display:none;"></div>
+          <div id="placeholderA" style="text-align:center;">
+            <i class="fa-solid fa-camera" style="font-size: 1.5rem; margin-bottom: 5px;"></i>
+            <span style="font-size: 0.75rem; display:block;">Adicionar Mídia</span>
+          </div>
+        </div>
+        <input type="text" id="textA" class="opt-text-input" placeholder="Texto Opção A">
+      </div>
+
+      <div class="option-box">
+        <label id="labelB">Opção B</label>
+        <div class="img-upload-box" id="boxB" onclick="document.getElementById('imgB').click()">
+          <input type="file" id="imgB" accept="image/*,video/*,audio/*" onchange="previewMedia(event, 'B')">
+          <div id="previewB" class="img-preview" style="display:none;"></div>
+          <div id="placeholderB" style="text-align:center;">
+            <i class="fa-solid fa-camera" style="font-size: 1.5rem; margin-bottom: 5px;"></i>
+            <span style="font-size: 0.75rem; display:block;">Adicionar Mídia</span>
+          </div>
+        </div>
+        <input type="text" id="textB" class="opt-text-input" placeholder="Texto Opção B">
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <div class="setting-group">
+        <label><i class="fa-solid fa-users"></i> Público</label>
+        <select id="audience" onchange="togglePrivateInput(this.value)">
+          <option value="public">Todos (Público)</option>
+          <option value="friends">Apenas Amigos</option>
+          <option value="private">Privado (Convidados)</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label><i class="fa-solid fa-clock"></i> Duração</label>
+        <select id="duration">
+          <option value="1">1 Minuto (Relâmpago)</option>
+          <option value="5">5 Minutos</option>
+          <option value="10">10 Minutos</option>
+          <option value="30">30 Minutos</option>
+          <option value="60">1 Hora</option>
+          <option value="1440" selected>24 Horas</option>
+          <option value="4320">3 Dias</option>
+          <option value="10080">7 Dias</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="input-group" id="inviteGroup" style="display: none;">
+      <label style="color:var(--neon); font-size:0.85rem; font-weight:bold; margin-bottom:5px; display:block;"><i class="fa-solid fa-user-plus"></i> Convidar Utilizadores</label>
+      <input type="text" id="invitedUsersInput" class="input-glass" placeholder="Usernames separados por vírgula (ex: @ana, @carlos)">
+    </div>
+
+    <div class="settings-row">
+      <div class="setting-group">
+        <label><i class="fa-solid fa-bolt"></i> Modo de Votação</label>
+        <select id="mode">
+          <option value="normal">Normal</option>
+          <option value="blind">Às Cegas (Ocultar até o fim)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <span><i class="fa-solid fa-users-rectangle" style="color:#a855f7;"></i> Modo em Equipa</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="isTeamMode" onchange="toggleTeamMode(this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <span><i class="fa-solid fa-ranking-star" style="color:#ffd700;"></i> Melhor de Três</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="bestOfThree">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <span><i class="fa-solid fa-scale-balanced" style="color:#00ccff;"></i> Desempate Automático (se houver empate)</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="allowTiebreaker" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <span><i class="fa-solid fa-pen-nib" style="color:#00ccff;"></i> Exigir Justificativa no Voto</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="allowJustification">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <span><i class="fa-regular fa-comment-dots" style="color:var(--text-muted);"></i> Permitir Comentários</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="allowComments" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <button class="btn-publish" id="btnPublish" onclick="publishDuel()">
+      <i class="fa-solid fa-paper-plane"></i> Publicar Duelo
+    </button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/pages/criar_duelo.part1.js"></script>
+</body>
+</html>

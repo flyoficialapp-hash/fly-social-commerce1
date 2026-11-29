@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLY - Lista</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/lista_usuarios.css">
+</head>
+<body>
+
+  <header class="header">
+    <i class="fa-solid fa-arrow-left" onclick="window.history.back()"></i>
+    <div class="header-title" id="pageTitle">A carregar...</div>
+    <div style="width: 24px;"></div>
+  </header>
+
+  <div class="user-list" id="userList">
+    <div class="skeleton-user-item"><div class="skeleton-user-avatar"></div><div class="skeleton-user-info"><div class="skeleton-user-name"></div><div class="skeleton-user-username"></div></div></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/pages/lista_usuarios.part1.js"></script>
+</body>
+</html>

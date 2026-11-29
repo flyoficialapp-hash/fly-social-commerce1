@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLY - Gerir Duelo</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/gerir_duelo.css">
+</head>
+<body>
+
+  <header class="header">
+    <i class="fa-solid fa-arrow-left" onclick="window.location.href='duelos.html'"></i>
+    <div class="header-title"><i class="fa-solid fa-gears"></i> Gestão de Duelo</div>
+    <div style="width: 24px;"></div>
+  </header>
+
+  <div class="container" id="mainContainer">
+    <p style="text-align: center; color: var(--text-muted); margin-top: 50px;">A carregar dados do duelo...</p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/pages/gerir_duelo.part1.js"></script>
+</body>
+</html>

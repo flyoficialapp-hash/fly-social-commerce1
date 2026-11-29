@@ -1,1 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FLY - Início</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/home.css">
+  <style>
+    /* CSS EXCLUSIVO DO WIDGET DE GRUPOS */
+    .fly-groups-card {
+      background: rgba(10, 25, 50, 0.6);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 20px;
+      padding: 15px;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .fly-groups-card:hover { border-color: #a855f7; }
+    .groups-widget-header { display: flex; justify-content: space-between; align-items: center; }
+    .groups-widget-title { font-weight: bold; font-size: 1rem; color: white; display: flex; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
 
+  <div class="offline-banner" id="offlineBanner">
+    <i class="fa-solid fa-wifi"></i> Sem ligação à internet. A tentar reconectar...
+  </div>
+
+  <div class="ptr-indicator" id="ptrIndicator">
+    <i class="fa-solid fa-arrow-down"></i>
+  </div>
+  
+  <div class="scroll-top-btn" id="scrollTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+    <i class="fa-solid fa-arrow-up"></i>
+  </div>
+
+  <header class="header-dynamic" id="mainHeader">
+    <div class="header-content">
+      <div class="logo-area">
+        <img src="../assets/logo.png" alt="FLY" class="logo-pill">
+        <span class="slogan">O teu mundo. A tua liberdade.</span>
+      </div>
+      <div class="header-icons">
+        <div class="icon-btn flash-btn" id="newPostsFlash" onclick="loadNewPosts()" style="opacity: 0.5;" title="Novos posts disponíveis">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <div class="icon-btn" onclick="openSearch()"><i class="fa-solid fa-magnifying-glass"></i></div>
+        <div class="icon-btn bell-container" onclick="window.location.href='notificacoes.html'">
+          <i class="fa-regular fa-bell" id="notifBell"></i>
+        </div>
+        <div class="icon-btn live-indicator" onclick="startLive()" title="Iniciar Live">
+          <i class="fa-solid fa-video" style="color: #ff3366;"></i>
+        </div>
+        <div class="icon-btn" onclick="window.location.href='configuracoes.html'">
+          <i class="fa-solid fa-gear"></i>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="stories" id="storiesContainer"></div>
+
+  <div class="gamification-bar">
+    <div class="xp-container">
+      <div class="xp-header">
+        <span>Nível 4 · Explorador</span>
+        <span id="xpText">450 / 1000 XP</span>
+      </div>
+      <div class="xp-bar-bg">
+        <div class="xp-bar-fill" id="xpFill" style="width: 45%;"></div>
+      </div>
+    </div>
+    <div class="streak-container">
+      <i class="fa-solid fa-fire"></i>
+      <span>3 Dias</span>
+    </div>
+  </div>
+
+  <div class="feed-tabs-container">
+    <div class="feed-tabs">
+      <button class="feed-tab active" onclick="switchFeedTab('parati', this)"><i class="fa-solid fa-star"></i> Para ti</button>
+      <button class="feed-tab" onclick="switchFeedTab('seguindo', this)"><i class="fa-solid fa-user-group"></i> Seguindo</button>
+      <button class="feed-tab" onclick="switchFeedTab('explorar', this)"><i class="fa-solid fa-compass"></i> Explorar</button>
+      <button class="feed-tab" onclick="switchFeedTab('videos', this)"><i class="fa-solid fa-play"></i> Vídeos</button>
+    </div>
+  </div>
+
+  <div class="create-post-new">
+    <div class="post-input-container-new" onclick="openModal()">
+      <img src="../assets/default-avatar.png" id="myHeaderAvatar" class="create-avatar">
+      <span>O que estás a pensar?</span>
+      <div class="create-icons">
+        <i class="fa-regular fa-image" style="color: #ffd700;"></i>
+        <i class="fa-solid fa-video" style="color: #ffd700;"></i>
+      </div>
+    </div>
+  </div>
+  
+  <div class="feed" id="feedContainer"></div>
+  
+  <div class="widgets-container" id="widgetsContainer">
+
+    <!-- WIDGET: REUNIR CAMBAS -->
+    <div class="fly-groups-card" onclick="window.location.href='grupos.html'">
+      <div class="groups-widget-header">
+        <div class="groups-widget-title"><i class="fa-solid fa-users-rectangle" style="color:#a855f7;"></i> Reunir Cambas</div>
+        <span class="groups-see-all" style="color:#a855f7; font-size:0.8rem; font-weight:bold;">Entrar <i class="fa-solid fa-chevron-right"></i></span>
+      </div>
+      <p style="font-size: 0.75rem; color: #8892b0; margin-top: 5px;">Cria grupos, convida amigos e conversa.</p>
+    </div>
+
+    <div class="fly-pulse-card">
+      <div class="pulse-header">
+        <div class="pulse-title"><i class="fa-solid fa-chart-simple" style="color:#ffd700;"></i> Fly Pulse</div>
+        <span style="font-size: 0.75rem; color: #8892b0;">Enquetes e desafios</span>
+      </div>
+      <div class="pulse-body">
+        <div class="pulse-stats">
+          <div class="stat-circle"><span>37%</span><small>43s - 84s</small></div>
+          <div class="stat-circle"><span>36%</span><small>26 pollo</small></div>
+        </div>
+        <button class="btn-pulse" onclick="showToast('Enquetes em breve!', 'success')">Participar <i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+    </div>
+
+    <div class="fly-trends-card">
+      <div class="trends-header">
+        <div class="trends-title"><i class="fa-solid fa-trophy" style="color:#ffd700;"></i> Fly Trends <span style="background:var(--danger); color:white; padding:2px 6px; border-radius:10px; font-size:0.65rem; margin-left:5px;">8</span></div>
+        <span style="font-size: 0.8rem; color: #ffd700; font-weight: bold;">Ver agora ></span>
+      </div>
+      <p style="font-size: 0.75rem; color: #8892b0; margin-bottom: 10px;">Descobre o que está em alta!</p>
+      <div class="trends-scroll">
+        <div class="trend-card" onclick="window.location.href='duelos.html'">
+          <div class="trend-img" style="background: linear-gradient(45deg, #ff3366, #ffd700);"></div>
+          <div class="trend-info"><strong>Battles</strong><small>374 participants</small></div>
+        </div>
+        <div class="trend-card" onclick="window.location.href='duelos.html'">
+          <div class="trend-img" style="background: linear-gradient(45deg, #a855f7, #ff3366);"></div>
+          <div class="trend-info"><strong>Battles</strong><small>17K participants</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <button class="btn-load-more" id="btnLoadMore" onclick="loadFeed(true)" style="display: none; margin-left: 15px; width: calc(100% - 30px); margin-bottom: 120px;">
+    <i class="fa-solid fa-arrow-down"></i> Carregar mais
+  </button>
+
+  <div class="reaction-picker" id="reactionPicker">
+    <div class="reaction" onclick="submitReaction('❤️', this)">❤️</div>
+    <div class="reaction" onclick="submitReaction('😂', this)">😂</div>
+    <div class="reaction" onclick="submitReaction('😮', this)">😮</div>
+    <div class="reaction" onclick="submitReaction('😢', this)">😢</div>
+    <div class="reaction" onclick="submitReaction('😡', this)">😡</div>
+    <div class="reaction" onclick="submitReaction('👍', this)">👍</div>
+    <div class="reaction" onclick="submitReaction('🔥', this)">🔥</div>
+  </div>
+
+  <div class="fab-live" onclick="startLive()">
+    <i class="fa-solid fa-video"></i>
+  </div>
+
+  <nav class="bottom-nav-new">
+    <a href="home.html" class="nav-item-new active"><i class="fa-solid fa-house"></i><span>Início</span></a>
+    <a href="explorar.html" class="nav-item-new"><i class="fa-solid fa-compass"></i><span>Explorar</span></a>
+    
+    <div class="nav-item-new create-btn-wrapper" onclick="openModal()">
+      <div class="create-btn"><i class="fa-solid fa-plus"></i></div>
+      <span>Criar</span>
+    </div>
+
+    <a href="duelos.html" class="nav-item-new"><i class="fa-solid fa-swords"></i><span>Battles</span></a>
+    <a href="perfil.html" class="nav-item-new"><i class="fa-regular fa-user"></i><span>Perfil</span></a>
+  </nav>
+
+  <div class="bottom-sheet-overlay" id="qualityModal" onclick="closeQualityModal(event)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Qualidade do Vídeo</div>
+      <button class="sheet-btn active" id="q-auto" onclick="setVideoQuality('auto')"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto (Recomendado)</button>
+      <button class="sheet-btn" id="q-1080" onclick="setVideoQuality('1080p')"><i class="fa-solid fa-video"></i> 1080p (Alta)</button>
+      <button class="sheet-btn" id="q-720" onclick="setVideoQuality('720p')"><i class="fa-solid fa-video"></i> 720p (Média)</button>
+      <button class="sheet-btn" id="q-480" onclick="setVideoQuality('480p')"><i class="fa-solid fa-video"></i> 480p (Economia de Dados)</button>
+      <button class="sheet-btn cancel" onclick="closeQualityModal()">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="createModal">
+    <div class="modal-content">
+      <div class="modal-header"><h3 id="modalTitle">Criar Publicação</h3><i class="fa-solid fa-xmark" onclick="closeModal()"></i></div>
+      <textarea id="postContent" class="modal-textarea" placeholder="O que estás a pensar?"></textarea>
+      <img id="mediaPreviewImg" class="modal-preview" src="">
+      <video id="mediaPreviewVideo" class="modal-preview" controls></video>
+      
+      <div class="cover-upload-area" id="coverUploadArea">
+        <label><i class="fa-solid fa-image"></i> Capa de Apresentação (Opcional)</label>
+        <input type="file" id="coverInput" accept="image/*" style="display: none;" onchange="previewCover(event)">
+        <button onclick="document.getElementById('coverInput').click()" style="background: rgba(255,255,255,0.1); border: 1px solid var(--neon); color: white; padding: 5px 15px; border-radius: 15px; font-size: 0.8rem; cursor: pointer;">Escolher Imagem</button>
+        <img id="coverPreview" class="cover-preview-img" src="">
+      </div>
+
+      <div class="modal-footer">
+        <div>
+          <input type="file" id="postMedia" accept="image/*,video/*" style="display: none;" onchange="previewMedia(event)">
+          <button class="btn-attach" onclick="document.getElementById('postMedia').click()"><i class="fa-solid fa-photo-film"></i></button>
+        </div>
+        <button class="btn-publish-post" onclick="publishPost()" id="btnPublishPost">Publicar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay remix-studio-overlay" id="remixStudio" style="display:none;">
+    <div class="modal-content remix-studio-content">
+      <div class="modal-header"><h3>FLY Remix</h3><i class="fa-solid fa-xmark" onclick="closeRemixStudio()" role="button" aria-label="Fechar"></i></div>
+      <p class="remix-studio-description">Cria um único vídeo com o original em cima e a tua gravação em baixo.</p>
+      <div class="remix-studio-grid">
+        <div class="remix-studio-panel remix-original-panel"><label for="remixOriginalVideo">Vídeo original — em cima</label><video id="remixOriginalVideo" controls playsinline crossorigin="anonymous"></video></div>
+        <div class="remix-studio-panel remix-camera-panel"><label for="remixCameraVideo">A tua gravação — em baixo</label><video id="remixCameraVideo" autoplay muted playsinline></video></div>
+      </div>
+      <canvas id="remixCompositeCanvas" width="720" height="1280" aria-hidden="true"></canvas>
+      <video id="remixPreviewVideo" class="remix-composite-preview" controls playsinline style="display:none"></video>
+      <div class="remix-studio-actions">
+        <label class="remix-quality-control" for="remixQualitySelect">Qualidade <select id="remixQualitySelect" onchange="remixQuality = this.value"><option value="balanced" selected>Equilibrada (480p)</option><option value="light">Leve (360p — poupa dados)</option></select></label>
+        <button type="button" onclick="switchRemixCamera()"><i class="fa-solid fa-camera-rotate"></i> Trocar câmara</button>
+        <button type="button" id="remixRecordButton" onclick="toggleRemixRecording()"><i class="fa-solid fa-circle"></i> Gravar (máx. 60 s)</button>
+        <button type="button" onclick="retakeRemix()">Regravar</button>
+      </div>
+      <textarea id="remixCaption" class="modal-textarea" placeholder="Escreve uma legenda para o teu Remix..."></textarea>
+      <button type="button" class="btn-publish-post" id="publishRemixButton" onclick="publishRemix()" disabled>Publicar Remix</button>
+      <p class="remix-note">O Remix será publicado como um único vídeo. Escolhe "Leve" para reduzir o tamanho do ficheiro.</p>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="searchModal">
+    <div class="modal-content">
+      <div class="modal-header"><h3>Pesquisar</h3><i class="fa-solid fa-xmark" onclick="document.getElementById('searchModal').style.display='none'"></i></div>
+      <input type="text" class="search-input-modal" placeholder="Escreve para pesquisar..." onkeyup="filterPosts(this.value)">
+      <div id="searchResults" style="color: var(--text-muted); text-align: center; font-size: 0.9rem;">Escreve algo.</div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <i class="fa-solid fa-xmark lightbox-close"></i>
+    <img id="lightboxImg" src="" style="display: none;">
+    <video id="lightboxVideo" src="" controls playsinline style="display: none;"></video>
+  </div>
+
+  <div class="story-viewer" id="storyViewer">
+    <div class="story-progress" id="storyProgress"></div>
+    <i class="fa-solid fa-xmark story-close" onclick="closeStory()"></i>
+    <img id="storyImg" src="" style="display: none;">
+    <video id="storyVid" controls style="display: none;"></video>
+  </div>
+
+  <div class="action-sheet-overlay" id="actionSheetOverlay" onclick="closeActionSheet(event)">
+    <div class="action-sheet" onclick="event.stopPropagation()">
+      <div class="action-sheet-handle"></div>
+      <div class="action-sheet-title">Opções da Publicação</div>
+      <button class="action-btn" onclick="openVideoQualityMenu()" id="btnActionQuality" style="display: none;"><i class="fa-solid fa-gear"></i> Qualidade do Vídeo</button>
+      <button class="action-btn" onclick="copyPostLink()"><i class="fa-solid fa-link"></i> Copiar Link</button>
+      <button class="action-btn" onclick="toggleSaveFromMenu()" id="btnActionSave"><i class="fa-regular fa-bookmark"></i> Guardar</button>
+      <button class="action-btn delete" onclick="triggerDelete()" id="btnActionDelete" style="display: none;"><i class="fa-solid fa-trash"></i> Apagar Publicação</button>
+      <button class="action-btn cancel" onclick="closeActionSheet()">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="share-sheet" id="shareSheet" onclick="closeShareSheet(event)">
+    <div class="share-sheet-content" onclick="event.stopPropagation()">
+      <div class="action-sheet-handle"></div>
+      <div class="action-sheet-title" style="margin-bottom: 20px;">Partilhar Publicação</div>
+      <div class="share-grid">
+        <div class="share-option" onclick="shareAction('copy')"><div class="share-icon copy"><i class="fa-solid fa-link"></i></div><span>Copiar Link</span></div>
+        <div class="share-option" onclick="shareAction('whatsapp')"><div class="share-icon whatsapp"><i class="fa-brands fa-whatsapp"></i></div><span>WhatsApp</span></div>
+      </div>
+      <div style="margin-top: 15px;">
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 10px; font-weight: bold;">Enviar no Chat FLY</p>
+        <div class="share-friends-list" id="shareFriendsList"><p style="color: var(--text-muted); font-size: 0.85rem;">A carregar amigos...</p></div>
+      </div>
+      <button class="action-btn cancel" onclick="closeShareSheet()" style="margin-top: 15px;">Cancelar</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/pages/home.part1.js"></script>
+</body>
+</html>

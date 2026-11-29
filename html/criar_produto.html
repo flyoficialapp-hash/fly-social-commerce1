@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLY - Criar/Editar Produto</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/criar_produto.css">
+</head>
+<body>
+  <header class="header">
+    <i class="fa-solid fa-arrow-left" onclick="window.history.back()" style="font-size: 1.5rem; cursor: pointer;"></i>
+    <div class="header-title"><img src="../assets/logo.png" alt="FLY"> <span id="pageTitle">Criar Produto</span></div>
+    <div style="width: 24px;"></div>
+  </header>
+  
+  <div class="form-container">
+    <div class="upload-box" onclick="document.getElementById('productImage').click()">
+      <input type="file" id="productImage" accept="image/*" onchange="previewImage(event)">
+      <img id="previewImg" class="preview-image" src="" alt="Preview">
+      <div id="uploadText" style="text-align: center; padding: 20px;"><i class="fa-solid fa-cloud-arrow-up"></i><p>Toque para adicionar a imagem</p></div>
+    </div>
+    <div class="input-group"><label>Nome do Produto</label><input type="text" id="pName" class="input-glass" placeholder="Ex: iPhone 15 Pro Max"></div>
+    <div class="input-group">
+      <label>Categoria</label>
+      <select id="pCategory" class="input-glass">
+        <option value="Eletrónicos">Eletrónicos</option><option value="Moda">Moda</option><option value="Casa">Casa</option><option value="Veículos">Veículos</option>
+      </select>
+    </div>
+    <div class="input-group"><label>Descrição</label><textarea id="pDescription" class="input-glass" rows="3" placeholder="Descreva o seu produto..."></textarea></div>
+    <div class="input-row">
+      <div class="input-group"><label>Preço (Kz)</label><input type="number" id="pPrice" class="input-glass" placeholder="Ex: 120000"></div>
+      <div class="input-group"><label>Estoque</label><input type="number" id="pStock" class="input-glass" placeholder="Ex: 10" min="1"></div>
+    </div>
+    <div class="toggle-group">
+      <div style="display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-fire" style="color: #ff3366;"></i><span>Destacar Produto</span></div>
+      <label class="toggle-switch"><input type="checkbox" checked><span class="slider"></span></label>
+    </div>
+    <p id="message" style="text-align: center; margin-top: 15px; font-weight: bold;"></p>
+  </div>
+  
+  <div class="btn-publish">
+    <button class="btn-primary" onclick="saveProduct()" id="btnPublish"><i class="fa-solid fa-paper-plane"></i> Publicar Produto</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/pages/criar_produto.part1.js"></script>
+</body>
+</html>

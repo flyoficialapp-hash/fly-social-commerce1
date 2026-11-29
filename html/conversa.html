@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>FLY - Chat</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/conversa.css">
+</head>
+<body>
+  <header class="chat-header">
+    <div class="header-left">
+      <i class="fa-solid fa-arrow-left" onclick="window.location.href='chat.html'"></i>
+      <img id="chatAvatar" src="../assets/default-avatar.png" class="chat-avatar" alt="Avatar">
+      <div class="chat-user-info">
+        <div id="chatSellerName" class="chat-user-name">A carregar... <i class="fa-solid fa-circle-check" style="color: var(--neon); font-size: 0.8rem;"></i></div>
+        <div class="chat-status"><div class="dot"></div> Online agora</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <i class="fa-solid fa-phone phone" onclick="startCall('audio')"></i>
+      <i class="fa-solid fa-video video" onclick="startCall('video')"></i>
+      <i class="fa-solid fa-ellipsis-vertical more" onclick="openChatOptions()"></i>
+    </div>
+  </header>
+
+  <div class="chat-messages" id="chatMessages">
+    <button id="btnLoadMoreMessages" onclick="loadMessages(true)" style="display: none; margin: 10px auto; padding: 8px 15px; border-radius: 20px; background: rgba(255,255,255,0.1); color: var(--neon); border: 1px solid var(--neon); font-size: 0.8rem; cursor: pointer;">
+      <i class="fa-solid fa-arrow-up"></i> Carregar anteriores
+    </button>
+  </div>
+  
+  <div class="typing-indicator" id="typingIndicator">
+    <span></span><span></span><span></span>
+  </div>
+
+  <div class="recording-status" id="recordingStatus">
+    <i class="fa-solid fa-circle" style="color: #fff;"></i> <span id="recordingText">A gravar...</span>
+    <div id="slideToCancelText" style="font-size: 0.75rem; margin-left: 15px; opacity: 0.8;">
+      <i class="fa-solid fa-chevron-left"></i> Desliza para cancelar
+    </div>
+  </div>
+
+  <div class="chat-bottom-area" id="chatInputArea">
+    
+    <!-- PRÉ-VISUALIZAÇÃO DA RESPOSTA -->
+    <div class="reply-preview-container" id="replyPreviewContainer">
+      <div class="reply-preview-content">
+        <span class="reply-preview-name" id="replyPreviewName">Nome</span>
+        <span class="reply-preview-text" id="replyPreviewText">Texto...</span>
+      </div>
+      <i class="fa-solid fa-xmark" onclick="cancelReply()"></i>
+    </div>
+
+    <div class="text-input-row">
+      <div class="text-input-wrapper">
+        <i class="fa-regular fa-face-smile" onclick="toggleEmojiPanel()"></i>
+        <input type="text" id="messageInput" class="chat-input" placeholder="Escreva a sua mensagem..." onkeypress="handleKeyPress(event)" autocomplete="off" enterkeyhint="send" oninput="handleTyping()">
+        <i class="fa-solid fa-paperclip" onclick="document.getElementById('fileInput').click()"></i>
+      </div>
+    </div>
+
+    <div class="action-buttons-row">
+      <div class="action-btn-circle" id="btnAudio" 
+           onmousedown="startRecording('audio')" 
+           onmouseup="stopRecording()" 
+           onmouseleave="cancelRecording()"
+           ontouchstart="startRecording('audio')" 
+           ontouchend="stopRecording()"
+           ontouchmove="handleAudioSwipe(event)">
+        <div class="icon-bg"><i class="fa-solid fa-microphone"></i></div>
+        <span>Áudio</span>
+      </div>
+      
+      <div class="action-btn-circle" onclick="startRecording('video')">
+        <div class="icon-bg"><i class="fa-solid fa-video"></i></div>
+        <span>Vídeo</span>
+      </div>
+      <div class="action-btn-circle" onclick="triggerFileUpload('audio/*')">
+        <div class="icon-bg"><i class="fa-solid fa-music"></i></div>
+        <span>Música</span>
+      </div>
+      <div class="action-btn-circle" onclick="triggerFileUpload('image/*')">
+        <div class="icon-bg"><i class="fa-solid fa-image"></i></div>
+        <span>Foto</span>
+      </div>
+      <div class="action-btn-circle" onclick="triggerFileUpload('*/*')">
+        <div class="icon-bg"><i class="fa-solid fa-paperclip"></i></div>
+        <span>Ficheiro</span>
+      </div>
+      <div class="action-btn-circle send" onclick="sendMessage()">
+        <div class="icon-bg"><i class="fa-solid fa-paper-plane"></i></div>
+        <span>Enviar</span>
+      </div>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*,video/*" style="display: none;" onchange="uploadMedia(event)">
+  </div>
+  
+  <div class="blocked-warning" id="blockedWarning">
+    <i class="fa-solid fa-ban"></i> Bloqueaste este utilizador. Não podes enviar mensagens.
+  </div>
+
+  <div class="bottom-sheet-overlay" id="videoPreviewOverlay" onclick="discardRecordedVideo()">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Enviar Vídeo?</div>
+      <video id="recordedVideoPreview" controls playsinline style="width: 100%; border-radius: 15px; margin-bottom: 20px; max-height: 300px; background: #000;"></video>
+      <div style="display: flex; gap: 10px;">
+        <button class="sheet-btn danger" onclick="discardRecordedVideo()" style="flex: 1; justify-content: center; margin: 0;"><i class="fa-solid fa-trash"></i> Descartar</button>
+        <button class="sheet-btn" onclick="sendRecordedVideo()" style="flex: 2; justify-content: center; margin: 0; background: var(--primary); color: white; border-color: var(--primary);"><i class="fa-solid fa-paper-plane"></i> Enviar Vídeo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-sheet-overlay" id="chatOptionsOverlay" onclick="closeChatOptions(event)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Opções da Conversa</div>
+      <button class="sheet-btn" onclick="toggleMuteChat()" id="btnMuteChat">
+        <i class="fa-solid fa-bell-slash"></i> Silenciar Notificações
+      </button>
+      <button class="sheet-btn danger" onclick="blockUser()" id="btnBlockUser">
+        <i class="fa-solid fa-ban"></i> Bloquear Utilizador
+      </button>
+      <button class="sheet-btn danger" onclick="deleteEntireConversation()">
+        <i class="fa-solid fa-trash"></i> Apagar Conversa Inteira
+      </button>
+      <button class="sheet-btn cancel" onclick="closeChatOptions()">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="bottom-sheet-overlay" id="messageOptionsOverlay" onclick="closeMessageOptions(event)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Opções da Mensagem</div>
+      <button class="sheet-btn" onclick="prepareReplyFromOptions()" id="btnReplyOption" style="color: var(--neon); border-color: var(--neon);">
+        <i class="fa-solid fa-reply"></i> Responder
+      </button>
+      <button class="sheet-btn danger" onclick="confirmDeleteSingleMessage()" id="btnDeleteOption">
+        <i class="fa-solid fa-trash"></i> Apagar Mensagem
+      </button>
+      <button class="sheet-btn cancel" onclick="closeMessageOptions()">Cancelar</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/pages/conversa.part1.js"></script>
+</body>
+</html>

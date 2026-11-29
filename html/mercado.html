@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLY - Mercado</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/mercado.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-logo"><img src="../assets/logo.png" alt="FLY"> FLY Market</div>
+    <div class="header-icons">
+      <i class="fa-solid fa-magnifying-glass" onclick="focusSearch()"></i>
+      <i class="fa-regular fa-bell" onclick="window.location.href='notificacoes.html'"></i>
+    </div>
+  </header>
+  
+  <div class="search-bar">
+    <input type="text" id="searchInput" class="search-input" placeholder="O que procuras hoje?..." onkeyup="filterProducts()">
+    <button class="btn-filter" id="btnFilter" onclick="openFilterModal()"><i class="fa-solid fa-sliders"></i></button>
+  </div>
+  
+  <div class="categories" id="categoriesContainer">
+    <div class="category-item active" onclick="setCategory('Tudo', this)"><div class="category-icon"><i class="fa-solid fa-border-all"></i></div><span>Tudo</span></div>
+    <div class="category-item" onclick="setCategory('Eletrónicos', this)"><div class="category-icon"><i class="fa-solid fa-mobile-screen"></i></div><span>Eletrónicos</span></div>
+    <div class="category-item" onclick="setCategory('Moda', this)"><div class="category-icon"><i class="fa-solid fa-shirt"></i></div><span>Moda</span></div>
+    <div class="category-item" onclick="setCategory('Casa', this)"><div class="category-icon"><i class="fa-solid fa-house"></i></div><span>Casa</span></div>
+    <div class="category-item" onclick="setCategory('Veículos', this)"><div class="category-icon"><i class="fa-solid fa-car"></i></div><span>Veículos</span></div>
+  </div>
+  
+  <div class="products-grid" id="productsGrid">
+    <div class="skeleton-product-card"><div class="skeleton-img-market"></div><div class="skeleton-text-market"></div><div class="skeleton-text-market short"></div></div>
+    <div class="skeleton-product-card"><div class="skeleton-img-market"></div><div class="skeleton-text-market"></div><div class="skeleton-text-market short"></div></div>
+  </div>
+
+  <!-- MODAL DE PRODUTO (BOTTOM SHEET) -->
+  <div class="product-sheet-overlay" id="productSheetOverlay" onclick="closeProductSheet(event)">
+    <div class="product-sheet" id="productSheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-image-container">
+        <img id="sheetImage" src="" alt="Produto">
+        <button class="btn-close-sheet" onclick="closeProductSheet()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="sheet-content">
+        <div class="sheet-header-info">
+          <div>
+            <h2 id="sheetTitle">Nome do Produto</h2>
+            <p class="sheet-location"><i class="fa-solid fa-location-dot"></i> Luanda, Angola</p>
+          </div>
+          <div class="sheet-price" id="sheetPrice">0 Kz</div>
+        </div>
+        <p class="sheet-desc" id="sheetDesc">Descrição breve do produto...</p>
+        
+        <div class="sheet-actions">
+          <button class="btn-sheet-fav" onclick="toggleSheetFavorite()"><i class="fa-regular fa-heart" id="sheetFavIcon"></i></button>
+          <button class="btn-sheet-buy" onclick="quickBuy()"><i class="fa-solid fa-bolt"></i> Comprar Agora</button>
+          <button class="btn-sheet-chat" onclick="chatWithSeller()"><i class="fa-solid fa-comment"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/pages/mercado.part1.js"></script>
+</body>
+</html>

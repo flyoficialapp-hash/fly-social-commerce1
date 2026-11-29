@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FLY - Administração</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/admin.css">
+</head>
+<body>
+
+  <header class="header">
+    <i class="fa-solid fa-arrow-left" onclick="window.location.href='home.html'"></i>
+    <div class="header-title"><i class="fa-solid fa-shield-halved"></i> Administração</div>
+    <div style="width: 24px;"></div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('denuncias', this)">Denúncias</div>
+    <div class="tab" onclick="switchTab('duelos', this)">Duelos</div>
+    <div class="tab" onclick="switchTab('comentarios', this)">Comentários</div>
+    <div class="tab" onclick="switchTab('utilizadores', this)">Utilizadores</div>
+    <div class="tab" onclick="switchTab('logs', this)">Histórico</div>
+  </div>
+
+  <div class="content-area" id="contentArea">
+    <div class="skeleton-admin-card"></div>
+    <div class="skeleton-admin-card"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/pages/admin.part1.js"></script>
+</body>
+</html>

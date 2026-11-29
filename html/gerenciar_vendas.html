@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLY - Centro de Negócios</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/gerenciar_vendas.css">
+</head>
+<body>
+
+  <header class="header">
+    <i class="fa-solid fa-arrow-left" onclick="window.location.href='explorar.html'" style="font-size: 1.5rem; cursor: pointer; color: white;"></i>
+    <div class="header-logo"><img src="../assets/logo.png" alt="FLY"> Business Hub</div>
+    <div class="header-icons">
+      <i class="fa-solid fa-bell" onclick="showToast('Notificações de vendas em breve!', 'success')"></i>
+    </div>
+  </header>
+
+  <!-- HERO SECTION (Faturamento e Meta) -->
+  <div class="business-hero">
+    <div class="hero-top">
+      <div class="hero-title">Faturamento Total</div>
+      <div class="hero-badge"><i class="fa-solid fa-arrow-trend-up"></i> +12% este mês</div>
+    </div>
+    <div class="hero-value" id="totalSalesDisplay">0 Kz</div>
+    
+    <div class="goal-container">
+      <div class="goal-text">
+        <span>Meta Mensal</span>
+        <span id="goalPercent">0%</span>
+      </div>
+      <div class="goal-bar-bg">
+        <div class="goal-bar-fill" id="goalFill" style="width: 0%;"></div>
+      </div>
+      <div class="goal-subtext">Próximo nível: Vendedor Ouro (Falta 50.000 Kz)</div>
+    </div>
+  </div>
+
+  <!-- STATS GRID -->
+  <div class="stats-grid-premium">
+    <div class="stat-card-premium" onclick="setFilter('pendente')">
+      <div class="stat-icon" style="color: #ffb300; background: rgba(255, 179, 0, 0.1);"><i class="fa-solid fa-clock-rotate-left"></i></div>
+      <div class="stat-info">
+        <div class="stat-label">Pendentes</div>
+        <div class="stat-value" id="pendingOrders">0</div>
+      </div>
+    </div>
+    <div class="stat-card-premium" onclick="setFilter('enviado')">
+      <div class="stat-icon" style="color: var(--success); background: rgba(0, 230, 118, 0.1);"><i class="fa-solid fa-truck-fast"></i></div>
+      <div class="stat-info">
+        <div class="stat-label">Enviados</div>
+        <div class="stat-value" id="sentOrders">0</div>
+      </div>
+    </div>
+    <div class="stat-card-premium" onclick="setFilter('concluido')">
+      <div class="stat-icon" style="color: var(--neon); background: rgba(0, 204, 255, 0.1);"><i class="fa-solid fa-check-double"></i></div>
+      <div class="stat-info">
+        <div class="stat-label">Concluídos</div>
+        <div class="stat-value" id="completedOrders">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AÇÕES RÁPIDAS -->
+  <div class="quick-actions">
+    <div class="action-btn-create" onclick="window.location.href='criar_produto.html'">
+      <i class="fa-solid fa-plus"></i> Novo Anúncio
+    </div>
+    <div class="action-btn-boost" onclick="window.location.href='premium.html'">
+      <i class="fa-solid fa-bolt"></i> Impulsionar
+    </div>
+  </div>
+
+  <!-- TABS E PESQUISA -->
+  <div class="orders-header-area">
+    <div class="tabs">
+      <div class="tab active" id="tab-todos" onclick="setFilter('todos')">Todos</div>
+      <div class="tab" id="tab-pendente" onclick="setFilter('pendente')">Pendentes</div>
+      <div class="tab" id="tab-enviado" onclick="setFilter('enviado')">Enviados</div>
+    </div>
+    <div class="search-bar-business">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="searchInput" placeholder="Procurar cliente ou produto..." oninput="filterAndRenderOrders()">
+    </div>
+  </div>
+
+  <!-- LISTA DE PEDIDOS -->
+  <div class="orders-list" id="ordersList">
+    <div class="skeleton-order-card"></div>
+    <div class="skeleton-order-card"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/pages/gerenciar_vendas.part1.js"></script>
+</body>
+</html>
