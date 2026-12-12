@@ -27,7 +27,7 @@ let activeReactionPostId = null;
 let currentVideoQuality = localStorage.getItem('fly_video_quality') || 'auto';
 let activeVideoElement = null;
 
-// Variável para rastrear qual post está visível no ecrã (para o menu global)
+// NOVO: Variável para rastrear qual post está visível no ecrã
 let activeVisiblePostId = null; 
 
 let remixStream = null, remixRecorder = null, remixChunks = [], remixFacingMode = 'user';
@@ -89,74 +89,24 @@ function toggleGlobalMute() {
 }
 
 // ==========================================
-// SEGUIR UTILIZADOR (PONTOS 1, 2, 3 e 4)
+// SEGUIR UTILIZADOR
 // ==========================================
-async function toggleFollow(authorId, btnElement, isPrivate, isPremium) {
-  // Ponto 4: Impede que o clique no botão de seguir dispare o like no vídeo
-  event.stopPropagation();
-  
+async function toggleFollow(authorId, btnElement) {
   if (!currentUser || authorId === currentUser) return;
-  
-  // Se já segue, não faz nada (mas o botão já deveria estar escondido)
-  if (myFollowingIds.includes(authorId)) { 
-    showToast('Já segues este utilizador.', 'error'); 
-    return; 
-  }
-  
-  // Ponto 2: Se a conta for privada, muda o visual para "Pedido Pendente"
-  if (isPrivate) {
-    if (btnElement.classList.contains('pending')) return; // Evita cliques duplos
-    
-    btnElement.classList.add('pending');
-    const icon = btnElement.querySelector('.plus-icon i');
-    if (icon) icon.className = 'fa-solid fa-clock'; // Ícone de ampulheta/pendente
-    const plusDiv = btnElement.querySelector('.plus-icon');
-    if (plusDiv) plusDiv.style.background = '#8892b0'; // Cinza
-    
-    // Simulação de pedido pendente (poderia ir para uma tabela de pedidos, mas aqui simplificamos)
-    showToast('Pedido de seguimento enviado.', 'success');
-    return;
-  }
-
-  // Ponto 3: Verificação de Premium para o visual (se não for privado)
-  if (isPremium) {
-    btnElement.classList.add('premium-follow');
-  }
-
+  if (myFollowingIds.includes(authorId)) { showToast('Já segues este utilizador.', 'error'); return; }
   try {
     const { error } = await supabaseClient.from('follows').insert([{ follower_id: currentUser, following_id: authorId }]);
     if (error) {
-      if (error.code === '23505') { // Já segue (erro de unique constraint)
-        showToast('Já segues este utilizador.', 'error');
-      } else {
-        throw error;
-      }
+      if (error.code === '23505') showToast('Já segues este utilizador.', 'error');
+      else throw error;
       return;
     }
-    
     myFollowingIds.push(authorId);
-    
-    // Ponto 1: Animação de desaparecer (fade-out)
-    btnElement.classList.add('fade-out');
-    
-    // Opcional: Mostrar um visto verde antes de desaparecer
-    const icon = btnElement.querySelector('.plus-icon i');
-    if (icon) icon.className = 'fa-solid fa-check';
-    const plusDiv = btnElement.querySelector('.plus-icon');
-    if (plusDiv) plusDiv.style.background = '#00e676'; // Verde
-    
-    setTimeout(() => {
-      btnElement.remove(); // Remove o botão do DOM após a animação
-    }, 500);
-
     showToast('Seguido com sucesso!', 'success');
+    document.querySelectorAll(`.follow-btn-group[data-author="${authorId}"]`).forEach(el => el.remove());
   } catch (err) {
     console.error('Erro ao seguir:', err);
     showToast('Erro ao seguir.', 'error');
-    // Reverter visual em caso de erro
-    btnElement.classList.remove('premium-follow', 'pending');
-    if (btnElement.querySelector('.plus-icon i')) btnElement.querySelector('.plus-icon i').className = 'fa-solid fa-plus';
-    if (btnElement.querySelector('.plus-icon')) btnElement.querySelector('.plus-icon').style.background = '#ff0000';
   }
 }
 
@@ -193,6 +143,7 @@ document.addEventListener('click', (e) => {
 // MENU GLOBAL (COM OPÇÕES DINÂMICAS DO POST)
 // ==========================================
 function toggleHeaderMenu() { 
+  // Atualiza o conteúdo dinâmico antes de abrir
   updateDynamicMenu(); 
   document.getElementById('headerMenuOverlay').style.display = 'flex'; 
 }
@@ -380,7 +331,7 @@ function handleVideoError(videoElement) { videoElement.style.display = 'none'; c
 function updateVideoProgress(video) { if (video.duration) { const percent = (video.currentTime / video.duration) * 100; const progressBar = video.parentElement.querySelector('.video-progress-bar'); if (progressBar) progressBar.style.width = percent + '%'; } }
 
 // ==========================================
-// RENDER POST (COM BOTÃO DE SEGUIR)
+// RENDER POST (SEM OS TRÊS PONTINHOS)
 // ==========================================
 function renderPostCard(post, feed) {
   const userReaction = post.user_reaction || (post.is_liked ? '❤️' : '🤍');
@@ -390,25 +341,14 @@ function renderPostCard(post, feed) {
   const isSaved = post.is_saved;
   const authorName = post.author_username || 'Utilizador FLY'; 
   const authorAvatar = (post.author_avatar && post.author_avatar.trim() !== '') ? post.author_avatar : '../assets/default-avatar.png';
-  const isPremium = post.author_is_premium;
-  const isPrivate = post.author_is_private;
-
-  const isFollowing = myFollowingIds.includes(post.author_id);
-  let followBtnHtml = '';
   
+  const isFollowing = myFollowingIds.includes(post.author_id);
+  let followAvatarHtml = '';
   if (post.author_id !== currentUser && !isFollowing) {
-    // Classes dinâmicas para o botão (Ponto 2 e 3)
-    let followClasses = 'action-group follow-btn-group';
-    if (isPremium) followClasses += ' premium-follow';
-    if (isPrivate) followClasses += ' private-follow';
-
-    // Ícone do botão (Cadeado para privado, + para público)
-    let iconHtml = isPrivate ? '<i class="fa-solid fa-lock"></i>' : '<i class="fa-solid fa-plus"></i>';
-
-    followBtnHtml = `
-      <div class="${followClasses}" data-author="${post.author_id}" onclick="toggleFollow('${post.author_id}', this, ${isPrivate}, ${isPremium})">
+    followAvatarHtml = `
+      <div class="action-group follow-avatar-btn" data-author="${post.author_id}" onclick="event.stopPropagation(); toggleFollow('${post.author_id}', this)">
         <img src="${escapeHtml(authorAvatar)}">
-        <div class="plus-icon">${iconHtml}</div>
+        <div class="plus-icon"><i class="fa-solid fa-plus"></i></div>
       </div>
     `;
   }
@@ -468,9 +408,6 @@ function renderPostCard(post, feed) {
       </div>
       
       <div class="post-actions-floating">
-        <!-- PONTO 1: Botão de Seguir no TOPO da barra lateral -->
-        ${followBtnHtml}
-
         <div class="action-group reaction-btn">
           <span class="reaction-display" id="reaction-display-${post.id}" data-prev="${userReaction}" onclick="openReactionPicker('${post.id}', event)" oncontextmenu="openReactionPicker('${post.id}', event); return false;">${userReaction}</span>
           <span id="reaction-count-${post.id}">${likeCount}</span>
@@ -492,6 +429,8 @@ function renderPostCard(post, feed) {
         </div>
         
         ${remixBtn}
+        
+        ${followAvatarHtml}
       </div>
     </div>
 
