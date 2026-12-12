@@ -4,12 +4,13 @@ let selectedMediaType = null;
 let selectedCoverFile = null;
 let currentRemixOfId = null;
 let isRemixMode = false; 
-let allPosts = []; let storyTimer;
+let allPosts = []; 
+let storyTimer;
 let actionSheetPostId = null;
 let actionSheetMediaUrl = null; 
 let currentPostData = null;
 let currentShareData = null;
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 5; 
 let lastCreatedAt = null; 
 let hasMoreFeed = true;
 let isLoadingFeed = false;
@@ -21,124 +22,335 @@ let clickTimeout = null;
 let videoObserver = null;
 let badgeDebounceTimer = null;
 let expandedPosts = new Set();
-let currentFeedTab = 'parati';
+let currentSearchTab = 'parati';
 let activeReactionPostId = null;
-
 let currentVideoQuality = localStorage.getItem('fly_video_quality') || 'auto';
 let activeVideoElement = null;
 
-// Variáveis do Remix
+// Variável para rastrear qual post está visível no ecrã (para o menu global)
+let activeVisiblePostId = null; 
+
 let remixStream = null, remixRecorder = null, remixChunks = [], remixFacingMode = 'user';
 let remixRecordedBlob = null, remixPreviewUrl = null, remixDrawFrame = null, remixStopTimer = null;
 let remixAudioContext = null, remixAudioDestination = null, remixOriginalAudioStream = null;
 let remixQuality = 'balanced';
 
+let isGlobalMuted = true;
+
 // ==========================================
-// HEADER DINÂMICO & SCROLL
+// UTILITÁRIOS
 // ==========================================
-window.addEventListener('scroll', () => {
-  const header = document.getElementById('mainHeader');
-  if (header) {
-    if (window.scrollY > 50) header.classList.add('scrolled');
-    else header.classList.remove('scrolled');
+function showToast(message, type = 'success') {
+  const toast = document.createElement('div');
+  toast.className = `fly-toast ${type}`;
+  toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${message}`;
+  document.body.appendChild(toast);
+  void toast.offsetWidth;
+  toast.classList.add('show');
+  setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+function timeAgo(dateString) { 
+  const date = new Date(dateString); 
+  const now = new Date(); 
+  const seconds = Math.floor((now - date) / 1000); 
+  if (seconds < 60) return 'Agora mesmo'; 
+  const minutes = Math.floor(seconds / 60); 
+  if (minutes < 60) return `Há ${minutes} min`; 
+  const hours = Math.floor(minutes / 60); 
+  if (hours < 24) return `Há ${hours}h`; 
+  return date.toLocaleDateString('pt-PT'); 
+}
+
+function updateGlobalChatBadge(userId) {
+  if (!userId) return;
+  supabaseClient.from('messages').select('*', { count: 'exact', head: true }).eq('receiver_id', userId).eq('is_read', false).then(({ count }) => {
+    const badge = document.getElementById('chat-badge');
+    if (badge) { if (count > 0) { badge.innerText = count; badge.style.display = 'flex'; } else { badge.style.display = 'none'; } }
+  });
+}
+
+// ==========================================
+// CONTROLO GLOBAL DE SOM
+// ==========================================
+function toggleGlobalMute() {
+  isGlobalMuted = !isGlobalMuted;
+  const icon = document.getElementById('globalSoundIcon');
+  if (icon) icon.className = isGlobalMuted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
+  document.querySelectorAll('video.fly-autoplay, audio').forEach(el => {
+    if (el.tagName === 'VIDEO') el.muted = isGlobalMuted;
+    else el.muted = isGlobalMuted;
+  });
+}
+
+// ==========================================
+// SEGUIR UTILIZADOR (PONTOS 1, 2, 3 e 4)
+// ==========================================
+async function toggleFollow(authorId, btnElement, isPrivate, isPremium) {
+  // Ponto 4: Impede que o clique no botão de seguir dispare o like no vídeo
+  event.stopPropagation();
+  
+  if (!currentUser || authorId === currentUser) return;
+  
+  // Se já segue, não faz nada (mas o botão já deveria estar escondido)
+  if (myFollowingIds.includes(authorId)) { 
+    showToast('Já segues este utilizador.', 'error'); 
+    return; 
+  }
+  
+  // Ponto 2: Se a conta for privada, muda o visual para "Pedido Pendente"
+  if (isPrivate) {
+    if (btnElement.classList.contains('pending')) return; // Evita cliques duplos
+    
+    btnElement.classList.add('pending');
+    const icon = btnElement.querySelector('.plus-icon i');
+    if (icon) icon.className = 'fa-solid fa-clock'; // Ícone de ampulheta/pendente
+    const plusDiv = btnElement.querySelector('.plus-icon');
+    if (plusDiv) plusDiv.style.background = '#8892b0'; // Cinza
+    
+    // Simulação de pedido pendente (poderia ir para uma tabela de pedidos, mas aqui simplificamos)
+    showToast('Pedido de seguimento enviado.', 'success');
+    return;
   }
 
-  const scrollBtn = document.getElementById('scrollTopBtn');
-  if (scrollBtn) {
-    if (window.scrollY > 500) scrollBtn.classList.add('show');
-    else scrollBtn.classList.remove('show');
+  // Ponto 3: Verificação de Premium para o visual (se não for privado)
+  if (isPremium) {
+    btnElement.classList.add('premium-follow');
   }
 
-  if (isLoadingFeed || !hasMoreFeed) return;
-  const scrollPosition = window.innerHeight + window.scrollY;
-  if (scrollPosition >= document.body.offsetHeight - 200) loadFeed(true);
-});
+  try {
+    const { error } = await supabaseClient.from('follows').insert([{ follower_id: currentUser, following_id: authorId }]);
+    if (error) {
+      if (error.code === '23505') { // Já segue (erro de unique constraint)
+        showToast('Já segues este utilizador.', 'error');
+      } else {
+        throw error;
+      }
+      return;
+    }
+    
+    myFollowingIds.push(authorId);
+    
+    // Ponto 1: Animação de desaparecer (fade-out)
+    btnElement.classList.add('fade-out');
+    
+    // Opcional: Mostrar um visto verde antes de desaparecer
+    const icon = btnElement.querySelector('.plus-icon i');
+    if (icon) icon.className = 'fa-solid fa-check';
+    const plusDiv = btnElement.querySelector('.plus-icon');
+    if (plusDiv) plusDiv.style.background = '#00e676'; // Verde
+    
+    setTimeout(() => {
+      btnElement.remove(); // Remove o botão do DOM após a animação
+    }, 500);
 
-// Fechar seletor de reações ao clicar fora
+    showToast('Seguido com sucesso!', 'success');
+  } catch (err) {
+    console.error('Erro ao seguir:', err);
+    showToast('Erro ao seguir.', 'error');
+    // Reverter visual em caso de erro
+    btnElement.classList.remove('premium-follow', 'pending');
+    if (btnElement.querySelector('.plus-icon i')) btnElement.querySelector('.plus-icon i').className = 'fa-solid fa-plus';
+    if (btnElement.querySelector('.plus-icon')) btnElement.querySelector('.plus-icon').style.background = '#ff0000';
+  }
+}
+
+// ==========================================
+// SCROLL
+// ==========================================
+const feedContainer = document.getElementById('feedContainer');
+let scrollTimeout;
+
+if (feedContainer) {
+  feedContainer.addEventListener('scroll', () => {
+    clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(() => {
+      if (isLoadingFeed || !hasMoreFeed) return;
+      const scrollPosition = feedContainer.scrollTop + feedContainer.clientHeight;
+      const totalHeight = feedContainer.scrollHeight;
+      if (scrollPosition >= totalHeight - 800) loadFeed(true);
+    }, 250);
+  }, { passive: true });
+}
+
+function scrollToFirstPost() {
+  if (feedContainer) feedContainer.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 document.addEventListener('click', (e) => {
   const picker = document.getElementById('reactionPicker');
   if (picker && picker.classList.contains('show') && !picker.contains(e.target) && !e.target.closest('.reaction-display')) {
-    picker.classList.remove('show');
-    activeReactionPostId = null;
+    picker.classList.remove('show'); activeReactionPostId = null;
   }
 });
 
 // ==========================================
-// GAMIFICAÇÃO
+// MENU GLOBAL (COM OPÇÕES DINÂMICAS DO POST)
 // ==========================================
-function updateGamification() {
-  const xpEl = document.getElementById('xpText');
-  const fillEl = document.getElementById('xpFill');
-  if (xpEl && fillEl) {
-    const xp = 450; const maxXp = 1000; const pct = (xp / maxXp) * 100;
-    xpEl.innerText = `${xp} / ${maxXp} XP`;
-    fillEl.style.width = `${pct}%`;
-  }
+function toggleHeaderMenu() { 
+  updateDynamicMenu(); 
+  document.getElementById('headerMenuOverlay').style.display = 'flex'; 
 }
 
-// ==========================================
-// SISTEMA DE REAÇÕES (FIXED PICKER)
-// ==========================================
-function openReactionPicker(postId, event) {
-  event.stopPropagation();
-  activeReactionPostId = postId;
-  const picker = document.getElementById('reactionPicker');
-  const rect = event.currentTarget.getBoundingClientRect();
+function updateDynamicMenu() {
+  const container = document.getElementById('dynamicPostOptions');
+  if (!container) return;
   
-  // Calcula largura aproximada do picker para não sair do ecrã
-  // Em mobile, 7 emojis * ~40px + gaps = ~320px
-  const pickerWidth = Math.min(window.innerWidth - 20, 340);
+  container.innerHTML = ''; // Limpa opções anteriores
   
-  let left = rect.left + (rect.width / 2) - (pickerWidth / 2);
-  left = Math.max(10, Math.min(left, window.innerWidth - pickerWidth - 10));
+  if (!activeVisiblePostId) {
+    container.style.display = 'none';
+    return;
+  }
   
-  picker.style.bottom = (window.innerHeight - rect.top + 10) + 'px';
-  picker.style.left = left + 'px';
+  const post = allPosts.find(p => p.id === activeVisiblePostId);
+  if (!post) { container.style.display = 'none'; return; }
   
-  picker.classList.toggle('show');
+  container.style.display = 'block';
+  
+  // Verifica se o post tem vídeo para mostrar a opção de qualidade
+  if (post.media_type === 'video') {
+    container.innerHTML += `<button class="sheet-btn" onclick="openVideoQualityMenu()"><i class="fa-solid fa-gear"></i> Qualidade do Vídeo</button>`;
+  }
+  
+  container.innerHTML += `<button class="sheet-btn" onclick="copyPostLink()"><i class="fa-solid fa-link"></i> Copiar Link</button>`;
+  
+  if (post.user_id === currentUser) {
+    container.innerHTML += `<button class="sheet-btn danger" onclick="triggerDelete()"><i class="fa-solid fa-trash"></i> Apagar Publicação</button>`;
+  }
+  
+  // Linha divisória
+  container.innerHTML += `<div style="height: 1px; background: rgba(255,255,255,0.1); margin: 10px 0;"></div>`;
 }
 
-async function submitReaction(emoji, element) {
-  if (!activeReactionPostId) return;
-  const postId = activeReactionPostId;
-  document.getElementById('reactionPicker').classList.remove('show');
-  
-  const display = document.getElementById(`reaction-display-${postId}`);
-  const countSpan = document.getElementById(`reaction-count-${postId}`);
-  const currentCount = parseInt(countSpan.innerText) || 0;
-  const wasLiked = display.innerText !== '🤍';
+function closeHeaderMenu(event) { 
+  if (event && event.target !== event.currentTarget) return; 
+  document.getElementById('headerMenuOverlay').style.display = 'none'; 
+}
 
-  // UI Otimista
-  if (wasLiked && display.innerText === emoji) {
-     display.innerText = '🤍';
-     countSpan.innerText = Math.max(0, currentCount - 1);
-  } else {
-     if (!wasLiked) countSpan.innerText = currentCount + 1;
-     display.innerText = emoji;
-  }
-  display.classList.remove('pop'); void display.offsetWidth; display.classList.add('pop');
+function openSearchFromMenu() { closeHeaderMenu(); document.getElementById('searchModal').style.display = 'flex'; }
+function goToNotifications() { closeHeaderMenu(); window.location.href = 'notificacoes.html'; }
+function openMomentos() { closeHeaderMenu(); loadMomentos(); }
+function startLive() { closeHeaderMenu(); window.location.href = `live.html?host=${currentUser}&role=host`; }
+function goToProfile() { closeHeaderMenu(); window.location.href = 'perfil.html'; }
+function goToSettings() { closeHeaderMenu(); window.location.href = 'configuracoes.html'; }
 
-  try {
-    const { data: existing } = await supabaseClient.from('likes').select('id, reaction_type').eq('post_id', postId).eq('user_id', currentUser).maybeSingle();
-    
-    if (existing) {
-      if (existing.reaction_type === emoji) {
-        await supabaseClient.from('likes').delete().eq('id', existing.id);
+// ==========================================
+// MOMENTOS
+// ==========================================
+async function loadMomentos() {
+  const { data: stories, error } = await supabaseClient.from('stories').select('*, profiles(username, avatar_url)').gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(20);
+  if (error || !stories || stories.length === 0) { showToast('Sem momentos disponíveis.', 'error'); return; }
+  openStory(stories[0].media_url, stories[0].media_type);
+}
+function openStory(url, type) { 
+  if (!url) return;
+  const viewer = document.getElementById('storyViewer'); const img = document.getElementById('storyImg'); const vid = document.getElementById('storyVid'); const progress = document.getElementById('storyProgress'); 
+  viewer.style.display = 'flex'; progress.innerHTML = '<div class="progress-bar active"></div>'; 
+  if (type === 'video') { img.style.display = 'none'; vid.style.display = 'block'; vid.src = url; vid.muted = false; vid.play(); vid.onended = closeStory; } 
+  else { vid.style.display = 'none'; img.style.display = 'block'; img.src = url; storyTimer = setTimeout(closeStory, 5000); } 
+}
+function closeStory() { document.getElementById('storyViewer').style.display = 'none'; document.getElementById('storyVid').pause(); document.getElementById('storyVid').removeAttribute('src'); clearTimeout(storyTimer); }
+
+// ==========================================
+// REAÇÕES
+// ==========================================
+function openReactionPicker(postId, event) { event.stopPropagation(); activeReactionPostId = postId; const picker = document.getElementById('reactionPicker'); const rect = event.currentTarget.getBoundingClientRect(); const pickerWidth = Math.min(window.innerWidth - 20, 340); let left = rect.left + (rect.width / 2) - (pickerWidth / 2); left = Math.max(10, Math.min(left, window.innerWidth - pickerWidth - 10)); picker.style.bottom = (window.innerHeight - rect.top + 10) + 'px'; picker.style.left = left + 'px'; picker.classList.toggle('show'); }
+async function submitReaction(emoji, element) { if (!activeReactionPostId) return; const postId = activeReactionPostId; document.getElementById('reactionPicker').classList.remove('show'); const display = document.getElementById(`reaction-display-${postId}`); const countSpan = document.getElementById(`reaction-count-${postId}`); const currentCount = parseInt(countSpan.innerText) || 0; const wasLiked = display.innerText !== '🤍'; if (wasLiked && display.innerText === emoji) { display.innerText = '🤍'; countSpan.innerText = Math.max(0, currentCount - 1); } else { if (!wasLiked) countSpan.innerText = currentCount + 1; display.innerText = emoji; } display.classList.remove('pop'); void display.offsetWidth; display.classList.add('pop'); try { const { data: existing } = await supabaseClient.from('likes').select('id, reaction_type').eq('post_id', postId).eq('user_id', currentUser).maybeSingle(); if (existing) { if (existing.reaction_type === emoji) await supabaseClient.from('likes').delete().eq('id', existing.id); else await supabaseClient.from('likes').update({ reaction_type: emoji }).eq('id', existing.id); } else { await supabaseClient.from('likes').insert([{ post_id: postId, user_id: currentUser, reaction_type: emoji }]); } } catch (err) { console.error('Erro na reação:', err); showToast('Erro ao reagir.', 'error'); } activeReactionPostId = null; }
+
+// ==========================================
+// OBSERVER DE VÍDEO E POST ATUAL
+// ==========================================
+function setupVideoObserver() {
+  if (videoObserver) videoObserver.disconnect();
+
+  videoObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const container = entry.target;
+      const postCard = container.closest('.post-card') || container.closest('.feed-duel-card');
+      
+      let video = container.querySelector('video');
+      
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.6) { 
+        // Guarda qual é o post atualmente visível
+        if (postCard && postCard.dataset.postId) {
+            activeVisiblePostId = postCard.dataset.postId;
+        }
+
+        if (container.classList.contains('video-lazy-container')) {
+          document.querySelectorAll('video.fly-autoplay').forEach(v => {
+            if (v !== video) { v.muted = true; v.pause(); }
+          });
+        }
+
+        if (!video && container.dataset.src) {
+          video = document.createElement('video');
+          video.src = container.dataset.src;
+          video.className = container.classList.contains('duel-video-lazy') ? 'duel-video' : 'post-media fly-autoplay';
+          video.setAttribute('loop', '');
+          video.setAttribute('playsinline', '');
+          video.setAttribute('onerror', 'handleVideoError(this)');
+          if (!container.classList.contains('duel-video-lazy')) {
+            video.setAttribute('ontimeupdate', 'updateVideoProgress(this)');
+          }
+          
+          const fakeBg = container.querySelector('.video-fake-bg') || container.querySelector('.duel-video-placeholder');
+          if (fakeBg) fakeBg.style.display = 'none';
+          
+          container.appendChild(video);
+        }
+
+        if (video) {
+          video.muted = isGlobalMuted;
+          if (video.paused) video.play().catch(e => console.log('Autoplay bloqueado:', e));
+        }
       } else {
-        await supabaseClient.from('likes').update({ reaction_type: emoji }).eq('id', existing.id);
+        if (video) {
+          if (!video.paused) video.pause();
+          video.muted = true;
+        }
       }
-    } else {
-      await supabaseClient.from('likes').insert([{ post_id: postId, user_id: currentUser, reaction_type: emoji }]);
-    }
-  } catch (err) {
-    console.error('Erro na reação:', err);
-    showToast('Erro ao reagir.', 'error');
-  }
-  activeReactionPostId = null;
+    });
+  }, { threshold: 0.6, root: feedContainer || null, rootMargin: "0px" });
+
+  document.querySelectorAll('.video-lazy-container, .duel-video-lazy').forEach(c => { videoObserver.observe(c); });
 }
 
 // ==========================================
-// FUNÇÕES UTILITÁRIAS E DE RENDERIZAÇÃO
+// SOM NOS DUELOS
+// ==========================================
+function handleDuelSoundTap(duelId, choice, event) {
+  if (event) event.stopPropagation();
+  document.querySelectorAll('video.fly-autoplay').forEach(v => { v.muted = true; v.pause(); });
+
+  const duelCard = document.getElementById(`duel-${duelId}`);
+  if (!duelCard) return;
+  
+  const videoA = duelCard.querySelector('.duel-video-a video');
+  const videoB = duelCard.querySelector('.duel-video-b video');
+  const iconA = duelCard.querySelector('.duel-video-a .duel-sound-icon i');
+  const iconB = duelCard.querySelector('.duel-video-b .duel-sound-icon i');
+  
+  if (choice === 'A') {
+    if (videoA) { videoA.muted = false; videoA.play(); }
+    if (iconA) iconA.className = 'fa-solid fa-volume-high';
+    if (videoB) { videoB.muted = true; if (videoB.paused) videoB.play(); }
+    if (iconB) iconB.className = 'fa-solid fa-volume-xmark';
+  } else if (choice === 'B') {
+    if (videoB) { videoB.muted = false; videoB.play(); }
+    if (iconB) iconB.className = 'fa-solid fa-volume-high';
+    if (videoA) { videoA.muted = true; if (videoA.paused) videoA.play(); }
+    if (iconA) iconA.className = 'fa-solid fa-volume-xmark';
+  }
+}
+
+// ==========================================
+// HELPERS DE RENDER
 // ==========================================
 function formatPostContent(text) {
   if (!text) return '';
@@ -147,114 +359,93 @@ function formatPostContent(text) {
   formatted = formatted.replace(/@(\w+)/g, '<a href="#" class="mention" onclick="searchMention(\'@$1\'); return false;">@$1</a>');
   return formatted;
 }
-
 function renderPostText(post) {
   if (!post.content) return '';
   const formattedText = formatPostContent(post.content);
-  const isLong = post.content.length > 150;
+  const isLong = post.content.length > 100;
   const isExpanded = expandedPosts.has(post.id);
-  if (!isLong) return `<div class="post-content-text">${formattedText}</div>`;
-  if (isExpanded) return `<div class="post-content-text">${formattedText} <span class="read-more-btn" onclick="toggleReadMore('${post.id}')">Ler menos</span></div>`;
-  const truncated = post.content.substring(0, 150);
-  return `<div class="post-content-text">${formatPostContent(truncated)}... <span class="read-more-btn" onclick="toggleReadMore('${post.id}')">Ler mais</span></div>`;
+  if (!isLong) return `<div class="post-caption-text">${formattedText}</div>`;
+  if (isExpanded) return `<div class="post-caption-text">${formattedText} <span class="read-more-btn" onclick="toggleReadMore('${post.id}')">Ler menos</span></div>`;
+  const truncated = post.content.substring(0, 100);
+  return `<div class="post-caption-text">${formatPostContent(truncated)}... <span class="read-more-btn" onclick="toggleReadMore('${post.id}')">mais</span></div>`;
 }
-
 function toggleReadMore(postId) {
   if (expandedPosts.has(postId)) expandedPosts.delete(postId); else expandedPosts.add(postId);
   const postCard = document.getElementById(`post-${postId}`);
-  if (postCard) {
-    const postData = allPosts.find(p => p.id === postId);
-    if (postData) { 
-      const contentDiv = postCard.querySelector('.post-content-text'); 
-      if (contentDiv) contentDiv.outerHTML = renderPostText(postData); 
-    }
-  }
+  if (postCard) { const postData = allPosts.find(p => p.id === postId); if (postData) { const contentDiv = postCard.querySelector('.post-caption-text'); if (contentDiv) contentDiv.outerHTML = renderPostText(postData); } }
 }
-
-function searchHashtag(tag) { openSearch(); const input = document.querySelector('#searchModal input'); if (input) { input.value = tag; input.focus(); } filterPosts(tag); }
+function searchHashtag(tag) { document.getElementById('searchModal').style.display = 'flex'; const input = document.querySelector('#searchModal .search-input-modal'); if (input) { input.value = tag; input.focus(); } filterPosts(tag); }
 function searchMention(username) { showToast(`A procurar por ${username}...`, 'success'); window.location.href = `lista_usuarios.html?type=pesquisa&q=${encodeURIComponent(username)}`; }
-
-function handleVideoError(videoElement) {
-  videoElement.style.display = 'none';
-  const parent = videoElement.parentElement;
-  const errorDiv = document.createElement('div');
-  errorDiv.style.cssText = 'padding: 40px; text-align: center; color: #888; background: rgba(0,0,0,0.5); display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;';
-  errorDiv.innerHTML = '<i class="fa-solid fa-video-slash" style="font-size: 2rem; margin-bottom: 10px;"></i><br>Vídeo indisponível';
-  const mediaContainer = parent.querySelector('.post-media-container');
-  if (mediaContainer) mediaContainer.style.height = '200px';
-  videoElement.parentNode.insertBefore(errorDiv, videoElement);
-}
-
-function updateVideoProgress(video) { 
-  if (video.duration) { 
-    const percent = (video.currentTime / video.duration) * 100; 
-    const progressBar = video.parentElement.querySelector('.video-progress-bar'); 
-    if (progressBar) progressBar.style.width = percent + '%'; 
-  } 
-}
-
-function setupVideoObserver() {
-  if (!videoObserver) {
-    videoObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        const video = entry.target;
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) { 
-          const playWhenReady = () => video.play().catch(e => console.log('Autoplay bloqueado:', e)); 
-          if (video.readyState >= 2) playWhenReady(); 
-          else video.addEventListener('canplay', playWhenReady, { once: true }); 
-        } 
-        else { video.pause(); }
-      });
-    }, { threshold: 0.6 });
-  }
-  document.querySelectorAll('.autoplay-video:not([data-observed])').forEach(v => { videoObserver.observe(v); v.setAttribute('data-observed', 'true'); });
-}
-
-function toggleVideoMute(btn) {
-  const video = btn.parentElement.querySelector('video'); if (!video) return;
-  if (video.muted) { 
-    video.muted = false; btn.innerHTML = '<i class="fa-solid fa-volume-high"></i>'; 
-    document.querySelectorAll('video').forEach(v => { 
-      if (v !== video) { v.muted = true; const otherBtn = v.parentElement.querySelector('.video-mute-btn'); if (otherBtn) otherBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>'; } 
-    }); 
-  } else { video.muted = true; btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>'; }
-}
+function handleVideoError(videoElement) { videoElement.style.display = 'none'; const parent = videoElement.parentElement; const errorDiv = document.createElement('div'); errorDiv.style.cssText = 'position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; color:#888; background:rgba(0,0,0,0.5); text-align:center; padding:40px;'; errorDiv.innerHTML = '<i class="fa-solid fa-video-slash" style="font-size: 2rem; margin-bottom: 10px;"></i><br>Vídeo indisponível'; parent.appendChild(errorDiv); }
+function updateVideoProgress(video) { if (video.duration) { const percent = (video.currentTime / video.duration) * 100; const progressBar = video.parentElement.querySelector('.video-progress-bar'); if (progressBar) progressBar.style.width = percent + '%'; } }
 
 // ==========================================
-// RENDERIZAÇÃO DO FEED
+// RENDER POST (COM BOTÃO DE SEGUIR)
 // ==========================================
 function renderPostCard(post, feed) {
   const userReaction = post.user_reaction || (post.is_liked ? '❤️' : '🤍');
   const likeCount = post.likes_count || 0;
+  const commentCount = post.comments_count || 0;
+  const saveCount = post.saves_count || 0;
   const isSaved = post.is_saved;
-  
   const authorName = post.author_username || 'Utilizador FLY'; 
-  const authorAvatar = post.author_avatar || '../assets/default-avatar.png';
-  const verifiedIcon = post.author_is_premium ? '<i class="fa-solid fa-crown" style="color: #ffd700; font-size: 0.8rem;"></i>' : '<i class="fa-solid fa-circle-check" style="color: var(--neon); font-size: 0.8rem;"></i>';
-  const optionsBtn = `<div class="post-options" onclick="openActionSheet('${post.id}', ${post.is_liked}, ${isSaved}, '${post.author_id}', '${escapeHtml(post.media_url || '')}', '${post.media_type || ''}')"><i class="fa-solid fa-ellipsis-vertical"></i></div>`;
+  const authorAvatar = (post.author_avatar && post.author_avatar.trim() !== '') ? post.author_avatar : '../assets/default-avatar.png';
+  const isPremium = post.author_is_premium;
+  const isPrivate = post.author_is_private;
+
+  const isFollowing = myFollowingIds.includes(post.author_id);
+  let followBtnHtml = '';
+  
+  if (post.author_id !== currentUser && !isFollowing) {
+    // Classes dinâmicas para o botão (Ponto 2 e 3)
+    let followClasses = 'action-group follow-btn-group';
+    if (isPremium) followClasses += ' premium-follow';
+    if (isPrivate) followClasses += ' private-follow';
+
+    // Ícone do botão (Cadeado para privado, + para público)
+    let iconHtml = isPrivate ? '<i class="fa-solid fa-lock"></i>' : '<i class="fa-solid fa-plus"></i>';
+
+    followBtnHtml = `
+      <div class="${followClasses}" data-author="${post.author_id}" onclick="toggleFollow('${post.author_id}', this, ${isPrivate}, ${isPremium})">
+        <img src="${escapeHtml(authorAvatar)}">
+        <div class="plus-icon">${iconHtml}</div>
+      </div>
+    `;
+  }
 
   let mediaHtml = '';
-  if (post.media_url) { 
+  if (post.media_url && post.media_url.trim() !== '') { 
     if (post.media_type === 'video') { 
       let remixBadge = post.remix_of ? `<div class="remix-badge"><i class="fa-solid fa-shuffle"></i> Remix</div>` : '';
-      const posterAttr = post.thumbnail_url ? `poster="${escapeHtml(post.thumbnail_url)}"` : '';
+      const posterUrl = (post.thumbnail_url && post.thumbnail_url.trim() !== '') ? post.thumbnail_url : 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
       mediaHtml = `
-        <div class="post-media-container" onclick="handleMediaClick(event, '${post.id}', ${post.is_liked}, '${escapeHtml(post.media_url)}', 'video')">
+        <div class="post-media-container video-lazy-container" 
+             data-src="${escapeHtml(post.media_url)}" 
+             onclick="handleMediaClick(event, '${post.id}', ${post.is_liked}, '${escapeHtml(post.media_url)}', 'video')">
           ${remixBadge}
           <div class="heart-anim" id="heart-anim-${post.id}"><i class="fa-solid fa-heart" style="color: #ff3366;"></i></div>
-          <video src="${escapeHtml(post.media_url)}" ${posterAttr} class="post-media autoplay-video" preload="metadata" loop muted playsinline onerror="handleVideoError(this)" ontimeupdate="updateVideoProgress(this)"></video>
+          <div class="video-fake-bg" style="width:100%; height:100%; background: #000 url('${escapeHtml(posterUrl)}') center/cover no-repeat; display:flex; align-items:center; justify-content:center;">
+            <i class="fa-solid fa-play" style="font-size: 4rem; color: rgba(255,255,255,0.8); text-shadow: 0 2px 10px rgba(0,0,0,0.5);"></i>
+          </div>
           <div class="video-progress-container"><div class="video-progress-bar"></div></div>
-          <div class="video-mute-btn" onclick="event.stopPropagation(); toggleVideoMute(this)"><i class="fa-solid fa-volume-xmark"></i></div>
         </div>`; 
+    } else if (post.media_type === 'audio') {
+      mediaHtml = `
+        <div class="post-media-container" onclick="handleMediaClick(event, '${post.id}', ${post.is_liked}, '${escapeHtml(post.media_url)}', 'audio')" style="background: linear-gradient(45deg, #1a1a2e, #0a0f1e);">
+          <div class="heart-anim" id="heart-anim-${post.id}"><i class="fa-solid fa-heart" style="color: #ff3366;"></i></div>
+          <div style="width:100%; height:100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;">
+            <i class="fa-solid fa-music" style="font-size: 5rem; color: var(--neon); margin-bottom: 25px; animation: pulse 2s infinite;"></i>
+            <audio src="${escapeHtml(post.media_url)}" controls style="width: 85%;" onclick="event.stopPropagation()"></audio>
+          </div>
+        </div>`;
     } else { 
-      mediaHtml = `<div class="post-media-container" onclick="handleMediaClick(event, '${post.id}', ${post.is_liked}, '${escapeHtml(post.media_url)}', 'image')"><div class="heart-anim" id="heart-anim-${post.id}"><i class="fa-solid fa-heart" style="color: #ff3366;"></i></div><img src="${escapeHtml(post.media_url)}" class="post-media" onerror="this.src='https://via.placeholder.com/400x400?text=Erro+na+Foto'"></div>`; 
+      mediaHtml = `<div class="post-media-container" onclick="handleMediaClick(event, '${post.id}', ${post.is_liked}, '${escapeHtml(post.media_url)}', 'image')"><div class="heart-anim" id="heart-anim-${post.id}"><i class="fa-solid fa-heart" style="color: #ff3366;"></i></div><img src="${escapeHtml(post.media_url)}" class="post-media" loading="lazy" onerror="this.src='https://via.placeholder.com/800x800?text=Imagem+Indisponivel'"></div>`; 
     } 
   }
 
-  // BOTÃO DE REMIX ADICIONADO AQUI (Só para vídeos)
   const remixBtn = post.media_type === 'video' ? `
     <div class="action-group" onclick="event.stopPropagation(); startRemix('${post.id}', '${escapeHtml(post.author_username)}')">
-      <i class="fa-solid fa-shuffle" style="color: #a855f7;"></i>
+      <i class="fa-solid fa-shuffle"></i>
       <span>Remix</span>
     </div>
   ` : '';
@@ -262,335 +453,201 @@ function renderPostCard(post, feed) {
   const card = document.createElement('div'); 
   card.className = post.media_url ? 'post-card' : 'post-card text-only'; 
   card.id = `post-${post.id}`;
+  card.dataset.postId = post.id; // Guarda o ID para o menu global
   
   card.innerHTML = `
-    <div class="post-header">
-      <img src="${escapeHtml(authorAvatar)}" onclick="window.location.href='perfil.html?id=${post.author_id}'">
-      <div class="post-header-info" onclick="window.location.href='perfil.html?id=${post.author_id}'"><h4>${escapeHtml(authorName)} ${verifiedIcon}</h4><span>${timeAgo(post.created_at)} • <i class="fa-solid fa-globe"></i></span></div>
-      ${optionsBtn}
-    </div>
-    
     ${mediaHtml}
     
     <div class="post-overlay-content">
-      ${renderPostText(post)}
+      <div class="post-info-left">
+        <div class="post-creator-row" onclick="window.location.href='perfil.html?id=${post.author_id}'">
+          <img src="${escapeHtml(authorAvatar)}">
+          <span class="creator-name">@${escapeHtml(authorName.replace(/\s/g, '').toLowerCase())}</span>
+        </div>
+        ${renderPostText(post)}
+      </div>
       
       <div class="post-actions-floating">
+        <!-- PONTO 1: Botão de Seguir no TOPO da barra lateral -->
+        ${followBtnHtml}
+
         <div class="action-group reaction-btn">
           <span class="reaction-display" id="reaction-display-${post.id}" data-prev="${userReaction}" onclick="openReactionPicker('${post.id}', event)" oncontextmenu="openReactionPicker('${post.id}', event); return false;">${userReaction}</span>
           <span id="reaction-count-${post.id}">${likeCount}</span>
         </div>
-        <div class="action-group" onclick="toggleComments('${post.id}')">
+        
+        <div class="action-group" onclick="event.stopPropagation(); toggleComments('${post.id}')">
           <i class="fa-regular fa-comment"></i>
-          <span>Comentar</span>
+          <span>${commentCount}</span>
         </div>
-        ${remixBtn}
-        <div class="action-group" onclick="openShareSheet('${escapeHtml(post.content)}', '${escapeHtml(post.media_url || '')}')">
+        
+        <div class="action-group" onclick="event.stopPropagation(); toggleSave('${post.id}', ${isSaved})">
+          <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark ${isSaved ? 'saved' : ''}" id="save-icon-${post.id}"></i>
+          <span>${saveCount}</span>
+        </div>
+        
+        <div class="action-group" onclick="event.stopPropagation(); openShareSheet('${escapeHtml(post.content || '')}', '${escapeHtml(post.media_url || '')}')">
           <i class="fa-solid fa-share"></i>
           <span>Partilhar</span>
         </div>
-        <div class="action-group" onclick="toggleSave('${post.id}', ${isSaved})">
-          <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark ${isSaved ? 'saved' : ''}" id="save-icon-${post.id}"></i>
-        </div>
+        
+        ${remixBtn}
       </div>
     </div>
 
-    <div class="comments-section" id="comments-${post.id}"><div id="comments-list-${post.id}"></div>
-      <div class="comment-input-area"><input type="text" id="comment-input-${post.id}" placeholder="Escreve um comentário..."><button onclick="addComment('${post.id}', '${post.author_id}')"><i class="fa-solid fa-paper-plane"></i></button></div>
+    <!-- COMENTÁRIOS BOTTOM SHEET -->
+    <div class="comments-section" id="comments-${post.id}">
+      <div class="comments-header">
+        <h3>Comentários</h3>
+        <i class="fa-solid fa-xmark" onclick="toggleComments('${post.id}')"></i>
+      </div>
+      <div class="comments-list-container" id="comments-list-${post.id}">
+        <p style="color: var(--text-muted); text-align: center; margin-top: 20px;">A carregar...</p>
+      </div>
+      <div class="comment-input-area">
+        <input type="text" id="comment-input-${post.id}" placeholder="Adiciona um comentário...">
+        <button onclick="addComment('${post.id}', '${post.author_id}')"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
     </div>`;
   feed.appendChild(card);
 }
 
+// ==========================================
+// RENDER DUELO
+// ==========================================
 function renderDuelCard(duel, feed) {
-  const creatorName = duel.author_username || 'Utilizador FLY'; const creatorAvatar = duel.author_avatar || '../assets/default-avatar.png';
+  const creatorName = duel.author_username || 'Utilizador FLY'; 
+  const creatorAvatar = (duel.author_avatar && duel.author_avatar.trim() !== '') ? duel.author_avatar : '../assets/default-avatar.png';
+  
   const votesA = duel.votes_a || 0; const votesB = duel.votes_b || 0; const totalVotes = votesA + votesB;
   const now = new Date(); const endsAt = new Date(duel.ends_at); const diffMs = endsAt - now;
-  const diffHrs = Math.floor(diffMs / 3600000); const diffMins = Math.floor((diffMs % 3600000) / 60000);
-  let timeString = diffHrs > 0 ? `${diffHrs}h ${diffMins}m` : `${diffMins}m`;
-  const typeA = duel.option_a_type || 'image'; const typeB = duel.option_b_type || 'image';
+  let timeString = '';
+  if (diffMs <= 0) { timeString = 'Encerrado'; } else {
+    const diffHrs = Math.floor(diffMs / 3600000); const diffMins = Math.floor((diffMs % 3600000) / 60000);
+    timeString = diffHrs > 0 ? `${diffHrs}h ${diffMins}m` : `${diffMins}m`;
+  }
+  
   const imgA = duel.option_a_image || ''; const imgB = duel.option_b_image || '';
+  const isVideoA = imgA && imgA.trim() !== '' && (imgA.match(/\.(mp4|webm|ogg)$/i) || duel.option_a_type === 'video');
+  const isVideoB = imgB && imgB.trim() !== '' && (imgB.match(/\.(mp4|webm|ogg)$/i) || duel.option_b_type === 'video');
 
   let mediaHtmlA = '';
-  if (typeA === 'video' && imgA) mediaHtmlA = `<video src="${escapeHtml(imgA)}" autoplay loop muted playsinline style="width:100%; height:100px; object-fit:cover;"></video><div class="sound-overlay"><i class="fa-solid fa-volume-xmark"></i></div>`;
-  else if (typeA === 'audio' && imgA) mediaHtmlA = `<div style="width:100%; height:100px; background:#111; display:flex; align-items:center; justify-content:center; position:relative;"><i class="fa-solid fa-music" style="color:#a855f7; font-size:2rem; margin-bottom:15px;"></i><audio src="${escapeHtml(imgA)}" loop style="position:absolute; bottom:15px; width:80%;"></audio></div><div class="sound-overlay"><i class="fa-solid fa-volume-xmark"></i></div>`;
-  else mediaHtmlA = imgA ? `<img src="${escapeHtml(imgA)}" style="width:100%; height:100px; object-fit:cover; display:block;">` : `<div style="width:100%; height:100px; background:linear-gradient(45deg, #0066ff, #00ccff); display:flex; justify-content:center; align-items:center; color:white; font-weight:bold; font-size:1.5rem;">A</div>`;
+  if (isVideoA) {
+    mediaHtmlA = `
+    <div class="duel-video-lazy duel-video-a" data-src="${escapeHtml(imgA)}" 
+         style="width:100%; height:130px; background:#000; position:relative; overflow:hidden; cursor:pointer;"
+         onclick="handleDuelSoundTap('${duel.id}', 'A', event)">
+        <div class="duel-video-placeholder" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:1;">
+            <i class="fa-solid fa-play" style="color:white; font-size:2rem; opacity:0.5;"></i>
+        </div>
+        <div class="duel-sound-icon" style="position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.6); width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:0.75rem; z-index:10;">
+            <i class="fa-solid fa-volume-xmark"></i>
+        </div>
+    </div>`;
+  }
+  else if (imgA && imgA.trim() !== '') { mediaHtmlA = `<img src="${escapeHtml(imgA)}" loading="lazy" style="width:100%; height:130px; object-fit:cover; display:block;" onerror="this.src='https://via.placeholder.com/150x100?text=A'">`; }
+  else { mediaHtmlA = `<div style="width:100%; height:130px; background:linear-gradient(45deg, #0066ff, #00ccff); display:flex; justify-content:center; align-items:center; color:white; font-weight:bold; font-size:1.5rem;">A</div>`; }
 
   let mediaHtmlB = '';
-  if (typeB === 'video' && imgB) mediaHtmlB = `<video src="${escapeHtml(imgB)}" autoplay loop muted playsinline style="width:100%; height:100px; object-fit:cover;"></video><div class="sound-overlay"><i class="fa-solid fa-volume-xmark"></i></div>`;
-  else if (typeB === 'audio' && imgB) mediaHtmlB = `<div style="width:100%; height:100px; background:#111; display:flex; align-items:center; justify-content:center; position:relative;"><i class="fa-solid fa-music" style="color:#ec4899; font-size:2rem; margin-bottom:15px;"></i><audio src="${escapeHtml(imgB)}" loop style="position:absolute; bottom:15px; width:80%;"></audio></div><div class="sound-overlay"><i class="fa-solid fa-volume-xmark"></i></div>`;
-  else mediaHtmlB = imgB ? `<img src="${escapeHtml(imgB)}" style="width:100%; height:100px; object-fit:cover; display:block;">` : `<div style="width:100%; height:100px; background:linear-gradient(45deg, #7e22ce, #ec4899); display:flex; justify-content:center; align-items:center; color:white; font-weight:bold; font-size:1.5rem;">B</div>`;
+  if (isVideoB) {
+    mediaHtmlB = `
+    <div class="duel-video-lazy duel-video-b" data-src="${escapeHtml(imgB)}" 
+         style="width:100%; height:130px; background:#000; position:relative; overflow:hidden; cursor:pointer;"
+         onclick="handleDuelSoundTap('${duel.id}', 'B', event)">
+        <div class="duel-video-placeholder" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:1;">
+            <i class="fa-solid fa-play" style="color:white; font-size:2rem; opacity:0.5;"></i>
+        </div>
+        <div class="duel-sound-icon" style="position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.6); width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:0.75rem; z-index:10;">
+            <i class="fa-solid fa-volume-xmark"></i>
+        </div>
+    </div>`;
+  }
+  else if (imgB && imgB.trim() !== '') { mediaHtmlB = `<img src="${escapeHtml(imgB)}" loading="lazy" style="width:100%; height:130px; object-fit:cover; display:block;" onerror="this.src='https://via.placeholder.com/150x100?text=B'">`; }
+  else { mediaHtmlB = `<div style="width:100%; height:130px; background:linear-gradient(45deg, #7e22ce, #ec4899); display:flex; justify-content:center; align-items:center; color:white; font-weight:bold; font-size:1.5rem;">B</div>`; }
 
-  const card = document.createElement('div'); card.className = 'feed-duel-card';
+  const card = document.createElement('div'); 
+  card.className = 'feed-duel-card';
+  card.id = `duel-${duel.id}`;
+  card.dataset.postId = duel.id; // Guarda ID para menu global
+  
   card.innerHTML = `
-    <div class="feed-duel-header">
-      <div class="creator" onclick="window.location.href='perfil.html?id=${duel.author_id}'">
-        <img src="${escapeHtml(creatorAvatar)}">
-        <div class="creator-info"><h4>${escapeHtml(creatorName)} ${duel.author_is_premium ? '👑' : ''} <span style="color:#a855f7; font-size:0.7rem; font-weight:bold; margin-left:5px;"><i class="fa-solid fa-trophy"></i> DUELO</span></h4><span>Termina em ${timeString}</span></div>
+    <div class="duel-inner">
+      <div class="feed-duel-header">
+        <div class="creator" onclick="window.location.href='perfil.html?id=${duel.author_id}'">
+          <img src="${escapeHtml(creatorAvatar)}">
+          <div class="creator-info"><h4>${escapeHtml(creatorName)} ${duel.author_is_premium ? '👑' : ''} <span style="color:#a855f7; font-size:0.7rem; font-weight:bold; margin-left:5px;"><i class="fa-solid fa-trophy"></i> DUELO</span></h4><span>Termina em ${timeString}</span></div>
+        </div>
       </div>
-    </div>
-    <div class="feed-duel-question">${escapeHtml(duel.question)}</div>
-    <div class="feed-duel-options">
-      <div class="feed-duel-option" onclick="handleDuelSound(this)" style="position:relative;">${mediaHtmlA}<div class="opt-text">${escapeHtml(duel.option_a_text)}</div></div>
-      <div class="feed-duel-vs">VS</div>
-      <div class="feed-duel-option" onclick="handleDuelSound(this)" style="position:relative;">${mediaHtmlB}<div class="opt-text">${escapeHtml(duel.option_b_text)}</div></div>
-    </div>
-    <div class="feed-duel-footer">
-      <div class="feed-duel-stats"><div><i class="fa-solid fa-users"></i> ${totalVotes} votos</div><div><i class="fa-solid fa-clock"></i> ${timeString}</div></div>
-      <button class="feed-duel-btn" onclick="window.location.href='duelo.html?id=${duel.id}'"><i class="fa-solid fa-check"></i> Votar</button>
+      <div class="feed-duel-question">${escapeHtml(duel.question)}</div>
+      <div class="feed-duel-options">
+        <div class="feed-duel-option">${mediaHtmlA}<div class="opt-text">${escapeHtml(duel.option_a_text)}</div></div>
+        <div class="feed-duel-vs">VS</div>
+        <div class="feed-duel-option">${mediaHtmlB}<div class="opt-text">${escapeHtml(duel.option_b_text)}</div></div>
+      </div>
+      <div class="feed-duel-footer">
+        <div class="feed-duel-stats"><div><i class="fa-solid fa-users"></i> ${totalVotes} votos</div><div><i class="fa-solid fa-clock"></i> ${timeString}</div></div>
+        <button class="feed-duel-btn" onclick="window.location.href='duelo.html?id=${duel.id}'"><i class="fa-solid fa-check"></i> Votar</button>
+      </div>
     </div>`;
   feed.appendChild(card);
 }
 
-function handleDuelSound(element) {
-  const card = element.closest('.feed-duel-card'); const options = card.querySelectorAll('.feed-duel-option');
-  const clickedMedia = element.querySelector('video, audio'); const clickedIcon = element.querySelector('.sound-overlay i');
-  if (!clickedMedia) return;
-  const isCurrentlyMuted = clickedMedia.muted;
-  options.forEach(opt => { const media = opt.querySelector('video, audio'); const icon = opt.querySelector('.sound-overlay i'); if (media) { media.muted = true; if (icon) { icon.className = 'fa-solid fa-volume-xmark'; icon.parentElement.classList.remove('active'); } } });
-  if (isCurrentlyMuted) { clickedMedia.muted = false; clickedMedia.play().catch(e => console.log("Erro ao tocar:", e)); if (clickedIcon) { clickedIcon.className = 'fa-solid fa-volume-high'; clickedIcon.parentElement.classList.add('active'); } }
-}
+// ==========================================
+// LÓGICA DO CLIQUE E COMENTÁRIOS
+// ==========================================
+function handleMediaClick(event, postId, isLiked, mediaUrl, mediaType) {
+  if (event.target.closest('.action-group')) return;
+  if (event.target.tagName === 'AUDIO' || (event.target.tagName === 'VIDEO' && event.offsetY > event.target.offsetHeight - 40)) return;
 
-// ==========================================
-// INICIALIZAÇÃO E CARREGAMENTO DE DADOS
-// ==========================================
-async function checkUser() {
-  const { data: { session } } = await supabaseClient.auth.getSession();
-  if (!session) { window.location.href = 'index.html'; return; }
-  currentUser = session.user.id;
+  if (clickTimeout !== null) { clearTimeout(clickTimeout); clickTimeout = null; handleDoubleTap(postId, isLiked); } 
+  else { clickTimeout = setTimeout(() => { clickTimeout = null; openLightbox(mediaUrl, mediaType); }, 300); }
+}
+function handleDoubleTap(postId, isLiked) { 
+  const heart = document.getElementById(`heart-anim-${postId}`); 
+  if (heart) { heart.classList.remove('pop'); void heart.offsetWidth; heart.classList.add('pop'); }
+  if (!isLiked) { const btn = document.querySelector(`#post-${postId} .reaction-display`); if (btn) { btn.innerText = '❤️'; btn.classList.add('pop'); setTimeout(() => btn.classList.remove('pop'), 400); } toggleLike(postId, false); }
+}
+function openLightbox(url, type) { 
+  if (!url || url.trim() === '') return; 
+  const imgEl = document.getElementById('lightboxImg'); const vidEl = document.getElementById('lightboxVideo'); const audEl = document.getElementById('lightboxAudio');
   
-  const { data: profile } = await supabaseClient.from('profiles').select('avatar_url').eq('id', currentUser).single();
-  const headerAvatar = (profile && profile.avatar_url) ? profile.avatar_url : '../assets/default-avatar.png';
-  const myHeaderAvatarEl = document.getElementById('myHeaderAvatar');
-  if (myHeaderAvatarEl) myHeaderAvatarEl.src = headerAvatar;
+  imgEl.style.display = 'none'; imgEl.removeAttribute('src');
+  vidEl.style.display = 'none'; vidEl.pause(); vidEl.removeAttribute('src');
+  audEl.style.display = 'none'; audEl.pause(); audEl.removeAttribute('src');
 
-  const { data: follows } = await supabaseClient.from('follows').select('following_id').eq('follower_id', currentUser);
-  myFollowingIds = follows ? follows.map(f => f.following_id) : [];
-  myFollowingIds.push(currentUser);
-
-  loadStories(); 
-  await loadFeed(false);
-  setupRealtimeBadges(); 
-  subscribeToNewPosts();
-  updateGamification();
+  if (type === 'video') { vidEl.style.display = 'block'; vidEl.src = url; vidEl.muted = false; vidEl.play().catch(e => console.log("Autoplay bloqueado:", e)); } 
+  else if (type === 'audio') { audEl.style.display = 'block'; audEl.src = url; audEl.play().catch(e => console.log("Autoplay bloqueado:", e)); }
+  else { imgEl.style.display = 'block'; imgEl.src = url; }
+  document.getElementById('lightbox').style.display = 'flex'; 
 }
-
-async function loadFeed(isLoadMore = false) {
-  if (isLoadingFeed) return;
-  isLoadingFeed = true;
-  const feed = document.getElementById('feedContainer');
-  const btnLoadMore = document.getElementById('btnLoadMore');
-  
-  if (!isLoadMore) {
-    feed.innerHTML = `<div class="skeleton-post"><div class="skeleton-header"><div class="skeleton-avatar"></div><div class="skeleton-text"></div></div><div class="skeleton-img"></div><div class="skeleton-actions"><div class="skeleton-icon"></div><div class="skeleton-icon"></div></div></div>`;
-    lastCreatedAt = null;
-  } else { 
-    if(btnLoadMore) { btnLoadMore.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> A carregar...'; btnLoadMore.disabled = true; }
-  }
-
-  try {
-    const { data: feedItems, error } = await supabaseClient.rpc('get_home_feed_optimized', { p_limit: PAGE_SIZE, p_cursor: lastCreatedAt, p_user_id: currentUser, p_following_ids: myFollowingIds });
-    if (error) throw error;
-    
-    if (!isLoadMore) { feed.innerHTML = ''; allPosts = []; }
-    
-    if (!feedItems || feedItems.length === 0) {
-      if (!isLoadMore) { 
-        feed.innerHTML = `<div class="empty-feed-state"><i class="fa-solid fa-users"></i><h3>O teu feed está vazio</h3><p>Segue pessoas ou cria a tua primeira publicação para começar!</p><button class="btn-primary" style="width: auto; padding: 12px 24px;" onclick="openModal()">Criar Publicação</button></div>`; 
-        if(btnLoadMore) btnLoadMore.style.display = 'none'; 
-        hasMoreFeed = false; 
-      }
-    } else {
-      feedItems.forEach(item => { if (!allPosts.find(p => p.id === item.id)) allPosts.push(item); });
-      switchFeedTab(currentFeedTab, document.querySelector(`.feed-tab.active`));
-      lastCreatedAt = feedItems[feedItems.length - 1].created_at;
-      hasMoreFeed = feedItems.length === PAGE_SIZE;
-      if(btnLoadMore) btnLoadMore.style.display = 'none';
-      setupVideoObserver();
-    }
-  } catch (err) { 
-    if (!isLoadMore && feed) feed.innerHTML = `<p style="color:red; text-align:center;">Erro ao carregar o feed: ${err.message}</p>`; 
-  } finally { 
-    isLoadingFeed = false; 
-  }
-}
-
-function switchFeedTab(tab, btnElement) {
-  currentFeedTab = tab;
-  document.querySelectorAll('.feed-tab').forEach(el => el.classList.remove('active'));
-  if (btnElement) btnElement.classList.add('active');
-  
-  const feedContainer = document.getElementById('feedContainer'); 
-  feedContainer.innerHTML = '';
-  
-  let filtered = [...allPosts];
-  if (tab === 'seguindo') filtered = allPosts.filter(p => myFollowingIds.includes(p.user_id) && p.user_id !== currentUser);
-  else if (tab === 'videos') filtered = allPosts.filter(p => p.media_type === 'video');
-  else if (tab === 'explorar') filtered = allPosts.sort(() => 0.5 - Math.random()); 
-
-  if (filtered.length === 0) { 
-    feedContainer.innerHTML = `<div class="empty-feed-state"><i class="fa-solid fa-users"></i><h3>Nada por aqui</h3><p>Não há publicações nesta categoria.</p></div>`; 
-  } else { 
-    filtered.forEach(post => { 
-      if (post.item_type === 'duel') renderDuelCard(post, feedContainer); 
-      else renderPostCard(post, feedContainer); 
-    }); 
-    setupVideoObserver(); 
-  }
-
-  const widgets = document.getElementById('widgetsContainer');
-  if (widgets) {
-    if (tab === 'parati' || tab === 'explorar') widgets.style.display = 'flex'; 
-    else widgets.style.display = 'none';
-  }
-}
-
-// ==========================================
-// REALTIME E NOTIFICAÇÕES
-// ==========================================
-async function setupRealtimeBadges() {
-  updateGlobalChatBadge(currentUser);
-  supabaseClient.channel('realtime-chat-badge')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `receiver_id=eq.${currentUser}` }, () => {
-      clearTimeout(badgeDebounceTimer); badgeDebounceTimer = setTimeout(() => updateGlobalChatBadge(currentUser), 500);
-    }).subscribe();
-
-  const { count: notifCount } = await supabaseClient.from('notifications').select('*', { count: 'exact', head: true }).eq('user_id', currentUser).eq('is_read', false);
-  updateNotifBadge(notifCount);
-
-  supabaseClient.channel('realtime-notif-badge')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${currentUser}` }, () => {
-      clearTimeout(badgeDebounceTimer);
-      badgeDebounceTimer = setTimeout(async () => {
-        const { count } = await supabaseClient.from('notifications').select('*', { count: 'exact', head: true }).eq('user_id', currentUser).eq('is_read', false);
-        updateNotifBadge(count);
-      }, 500);
-    }).subscribe();
-}
-
-function updateNotifBadge(count) {
-  const bellIcon = document.getElementById('notifBell');
-  if (!bellIcon) return;
-  if (count > 0) { bellIcon.classList.remove('fa-regular'); bellIcon.classList.add('fa-solid'); bellIcon.style.color = '#ffd700'; } 
-  else { bellIcon.classList.remove('fa-solid'); bellIcon.classList.add('fa-regular'); bellIcon.style.color = 'white'; }
-}
-
-function subscribeToNewPosts() {
-  supabaseClient.channel('public:posts')
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, (payload) => {
-      if (payload.new.user_id === currentUser) return;
-      if (myFollowingIds.length === 0 || myFollowingIds.includes(payload.new.user_id)) {
-        const flashBtn = document.getElementById('newPostsFlash');
-        if(flashBtn) {
-          flashBtn.style.opacity = '1'; flashBtn.style.color = '#ffd700'; flashBtn.style.borderColor = '#ffd700'; flashBtn.classList.add('pulse-anim');
-        }
-      }
-    }).subscribe();
-}
-
-function loadNewPosts() {
-  const flashBtn = document.getElementById('newPostsFlash');
-  if(flashBtn) { flashBtn.style.opacity = '0.5'; flashBtn.style.color = 'white'; flashBtn.style.borderColor = 'rgba(255,255,255,0.1)'; flashBtn.classList.remove('pulse-anim'); }
-  lastCreatedAt = null; loadFeed(false);
-}
-
-// ==========================================
-// STORIES
-// ==========================================
-async function loadStories() { 
-  const container = document.getElementById('storiesContainer'); 
-  if(!container) return;
-  let html = `<div class="story" onclick="document.getElementById('storyMedia').click()"><div class="story-ring create"><i class="fa-solid fa-plus" style="color: var(--neon); font-size: 1.5rem;"></i></div><span>Criar Story</span></div><input type="file" id="storyMedia" accept="image/*,video/*" style="display:none;" onchange="uploadStory(event)">`; 
-  
-  const { data: stories } = await supabaseClient.from('stories').select('*, profiles(username, avatar_url)').gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(20); 
-  if (stories) { 
-    stories.forEach(story => { 
-      const author = story.profiles ? story.profiles.username : 'User'; 
-      const img = (story.profiles && story.profiles.avatar_url) ? story.profiles.avatar_url : '../assets/default-avatar.png'; 
-      html += `<div class="story" onclick="openStory('${escapeHtml(story.media_url)}', '${story.media_type}')"><div class="story-ring"><img src="${escapeHtml(img)}"></div><span>${escapeHtml(author.split(' ')[0])}</span></div>`; 
-    }); 
-  } 
-  container.innerHTML = html; 
-}
-
-async function uploadStory(event) { 
-  const file = event.target.files[0]; if (!file) return; 
-  const isVideo = file.type.startsWith('video/'); const ext = file.name.split('.').pop(); const fileName = `stories/${Date.now()}.${ext}`; 
-  showToast("A carregar story...", "success"); 
-  const { error: upErr } = await supabaseClient.storage.from('fly_bucket').upload(fileName, file); 
-  if (upErr) { showToast("Erro: " + upErr.message, "error"); return; } 
-  const { data } = supabaseClient.storage.from('fly_bucket').getPublicUrl(fileName); 
-  await supabaseClient.from('stories').insert([{ user_id: currentUser, media_url: data.publicUrl, media_type: isVideo ? 'video' : 'image' }]); loadStories(); 
-}
-
-function openStory(url, type) { 
-  const viewer = document.getElementById('storyViewer'); const img = document.getElementById('storyImg'); const vid = document.getElementById('storyVid'); const progress = document.getElementById('storyProgress'); 
-  viewer.style.display = 'flex'; progress.innerHTML = '<div class="progress-bar active"></div>'; 
-  if (type === 'video') { img.style.display = 'none'; vid.style.display = 'block'; vid.src = url; vid.muted = false; vid.play(); vid.onended = closeStory; } 
-  else { vid.style.display = 'none'; img.style.display = 'block'; img.src = url; storyTimer = setTimeout(closeStory, 5000); } 
-}
-
-function closeStory() { 
-  document.getElementById('storyViewer').style.display = 'none'; 
-  document.getElementById('storyVid').pause(); clearTimeout(storyTimer); 
-}
-
-// ==========================================
-// AÇÕES DE POSTS (LIKE, SAVE, COMMENT)
-// ==========================================
-async function toggleLike(postId, isLiked) { 
-  const icon = document.getElementById(`like-icon-${postId}`); 
-  const countSpan = document.getElementById(`like-count-${postId}`); 
-  
-  if(icon) {
-    if (isLiked) { icon.classList.remove('fa-solid', 'active'); icon.classList.add('fa-regular'); if(countSpan) countSpan.innerText = Math.max(0, parseInt(countSpan.innerText) - 1); } 
-    else { icon.classList.remove('fa-regular'); icon.classList.add('fa-solid', 'active'); if(countSpan) countSpan.innerText = parseInt(countSpan.innerText) + 1; }
-    icon.setAttribute('onclick', `toggleLike('${postId}', ${!isLiked})`);
-  }
-
-  try { 
-    if (isLiked) { await supabaseClient.from('likes').delete().eq('post_id', postId).eq('user_id', currentUser); } 
-    else { await supabaseClient.from('likes').insert([{ post_id: postId, user_id: currentUser, reaction_type: '❤️' }]); } 
-  } catch (err) { 
-    if(icon) {
-      if (isLiked) { icon.classList.remove('fa-regular'); icon.classList.add('fa-solid', 'active'); if(countSpan) countSpan.innerText = parseInt(countSpan.innerText) + 1; } 
-      else { icon.classList.remove('fa-solid', 'active'); icon.classList.add('fa-regular'); if(countSpan) countSpan.innerText = Math.max(0, parseInt(countSpan.innerText) - 1); }
-    }
-  }
-}
-
-async function toggleSave(postId, isSaved) { 
-  const icon = document.getElementById(`save-icon-${postId}`); 
-  if (isSaved) { icon.classList.remove('fa-solid', 'saved'); icon.classList.add('fa-regular'); icon.setAttribute('onclick', `toggleSave('${postId}', false)`); } 
-  else { icon.classList.remove('fa-regular'); icon.classList.add('fa-solid', 'saved'); icon.setAttribute('onclick', `toggleSave('${postId}', true)`); }
-
-  try { 
-    if (isSaved) { await supabaseClient.from('saved_posts').delete().eq('post_id', postId).eq('user_id', currentUser); } 
-    else { await supabaseClient.from('saved_posts').insert([{ post_id: postId, user_id: currentUser }]); } 
-  } catch (err) { 
-    if (isSaved) { icon.classList.remove('fa-regular'); icon.classList.add('fa-solid', 'saved'); icon.setAttribute('onclick', `toggleSave('${postId}', true)`); } 
-    else { icon.classList.remove('fa-solid', 'saved'); icon.classList.add('fa-regular'); icon.setAttribute('onclick', `toggleSave('${postId}', false)`); } showToast('Erro ao guardar.', 'error'); 
-  }
+function closeLightbox() { 
+  const vidEl = document.getElementById('lightboxVideo'); const audEl = document.getElementById('lightboxAudio'); const imgEl = document.getElementById('lightboxImg');
+  vidEl.pause(); vidEl.removeAttribute('src'); 
+  audEl.pause(); audEl.removeAttribute('src'); 
+  imgEl.removeAttribute('src');
+  document.getElementById('lightbox').style.display = 'none'; 
 }
 
 async function toggleComments(postId) { 
   const section = document.getElementById(`comments-${postId}`); 
-  if (section.style.display === 'block') { section.style.display = 'none'; return; } 
-  section.style.display = 'block'; 
-  loadComments(postId); 
+  if (!section) return; 
+  document.querySelectorAll('.comments-section').forEach(s => { if (s !== section) s.classList.remove('show'); });
+  if (section.classList.contains('show')) { section.classList.remove('show'); } 
+  else { section.classList.add('show'); loadComments(postId); } 
 }
 
 async function loadComments(postId) { 
   const list = document.getElementById(`comments-list-${postId}`); 
-  if(!list) return;
-  list.innerHTML = `<div class="skeleton-comment"></div><div class="skeleton-comment"></div>`; 
+  if(!list) return; 
+  list.innerHTML = `<p style="color: var(--text-muted); text-align: center;">A carregar...</p>`; 
   const { data: comments, error } = await supabaseClient.from('comments').select(`*, profiles ( username, avatar_url )`).eq('post_id', postId).order('created_at', { ascending: true }); 
   if (error) { list.innerHTML = 'Erro.'; return; } 
   list.innerHTML = ''; 
-  if (comments.length === 0) { list.innerHTML = '<p style="color: var(--text-muted); font-size: 0.8rem;">Sem comentários.</p>'; return; } 
+  if (comments.length === 0) { list.innerHTML = '<p style="color: var(--text-muted); text-align: center; margin-top: 20px;">Sem comentários ainda. Sê o primeiro!</p>'; return; } 
   comments.forEach(c => { 
     const author = c.profiles ? c.profiles.username : 'User'; 
-    const avatar = c.profiles && c.profiles.avatar_url ? c.profiles.avatar_url : '../assets/default-avatar.png'; 
-    list.innerHTML += `<div class="comment-item"><img src="${escapeHtml(avatar)}" style="width: 25px; height: 25px; border-radius: 50%; object-fit: cover;"><div><strong>${escapeHtml(author)}</strong> ${escapeHtml(c.content)}</div></div>`; 
+    const avatar = (c.profiles && c.profiles.avatar_url && c.profiles.avatar_url.trim() !== '') ? c.profiles.avatar_url : '../assets/default-avatar.png'; 
+    list.innerHTML += `<div class="comment-item"><img src="${escapeHtml(avatar)}"><div><strong>${escapeHtml(author)}</strong><p>${escapeHtml(c.content)}</p></div></div>`; 
   }); 
 }
 
@@ -603,451 +660,185 @@ async function addComment(postId, postOwnerId) {
     if (error) throw error; 
     if (postOwnerId !== currentUser) { await supabaseClient.from('notifications').insert([{ user_id: postOwnerId, sender_id: currentUser, type: 'comment', post_id: postId }]); } 
     loadComments(postId); 
-  } catch (err) { showToast('Erro ao enviar comentário.', 'error'); input.value = text; }
+    input.focus();
+  } catch (err) { showToast('Erro ao enviar comentário.', 'error'); input.value = text; } 
 }
 
-// ==========================================
-// MEDIA CLICKS, LIGHTBOX E ACTION SHEET
-// ==========================================
-function handleMediaClick(event, postId, isLiked, mediaUrl, mediaType) {
-  if (event.target.closest('.video-mute-btn')) return;
-  if (clickTimeout !== null) { clearTimeout(clickTimeout); clickTimeout = null; handleDoubleTap(postId, isLiked); } 
-  else { clickTimeout = setTimeout(() => { clickTimeout = null; openLightbox(mediaUrl, mediaType); }, 300); }
+// Funções de ação do Menu Global dinâmico
+function openVideoQualityMenu() { 
+  closeHeaderMenu();
+  if (!activeVisiblePostId) return; 
+  const post = allPosts.find(p => p.id === activeVisiblePostId);
+  if (!post || post.media_type !== 'video') return;
+  activeVideoElement = document.querySelector(`#post-${post.id} video`); 
+  document.getElementById('qualityModal').style.display = 'flex'; 
+  document.querySelectorAll('#qualityModal .sheet-btn').forEach(btn => { btn.classList.remove('active'); if (btn.innerText.toLowerCase().includes(currentVideoQuality.toLowerCase()) || (currentVideoQuality === 'auto' && btn.innerText.includes('Auto'))) btn.classList.add('active'); }); 
 }
-
-function handleDoubleTap(postId, isLiked) { 
-  const heart = document.getElementById(`heart-anim-${postId}`); 
-  if (!heart) return; 
-  heart.classList.remove('pop'); void heart.offsetWidth; heart.classList.add('pop'); 
-  if (!isLiked) toggleLike(postId, false); 
-}
-
-function openLightbox(url, type) { 
-  if (!url) return; const imgEl = document.getElementById('lightboxImg'); const vidEl = document.getElementById('lightboxVideo');
-  if (type === 'video') { imgEl.style.display = 'none'; vidEl.style.display = 'block'; vidEl.src = url; vidEl.play().catch(e => console.log("Autoplay bloqueado:", e)); } 
-  else { vidEl.style.display = 'none'; vidEl.pause(); vidEl.src = ''; imgEl.style.display = 'block'; imgEl.src = url; }
-  document.getElementById('lightbox').style.display = 'flex'; 
-}
-
-function closeLightbox() { 
-  const vidEl = document.getElementById('lightboxVideo'); 
-  vidEl.pause(); vidEl.src = ''; document.getElementById('lightbox').style.display = 'none'; 
-}
-
-function openActionSheet(postId, isLiked, isSaved, postOwnerId, mediaUrl, mediaType) { 
-  actionSheetPostId = postId; actionSheetMediaUrl = mediaUrl; currentPostData = { postId, isLiked, isSaved };
-  document.getElementById('actionSheetOverlay').style.display = 'flex'; 
-  if (postOwnerId === currentUser) document.getElementById('btnActionDelete').style.display = 'flex'; else document.getElementById('btnActionDelete').style.display = 'none';
-  if (mediaType === 'video') document.getElementById('btnActionQuality').style.display = 'flex'; else document.getElementById('btnActionQuality').style.display = 'none';
-}
-
-function closeActionSheet(event) { if (event && event.target !== event.currentTarget) return; document.getElementById('actionSheetOverlay').style.display = 'none'; }
 
 function copyPostLink() { 
-  const url = window.location.origin + '/home.html?post=' + actionSheetPostId; 
-  navigator.clipboard.writeText(url); showToast('Link copiado!', 'success'); closeActionSheet(); 
-}
-
-async function toggleSaveFromMenu() { 
-  if (!actionSheetPostId) return; 
-  document.getElementById(`save-icon-${actionSheetPostId}`).click(); closeActionSheet(); 
+  closeHeaderMenu();
+  if (!activeVisiblePostId) return;
+  const url = window.location.origin + '/home.html?post=' + activeVisiblePostId; 
+  navigator.clipboard.writeText(url); 
+  showToast('Link copiado!', 'success'); 
 }
 
 async function triggerDelete() { 
-  closeActionSheet(); 
+  closeHeaderMenu();
+  if (!activeVisiblePostId) return;
+  const post = allPosts.find(p => p.id === activeVisiblePostId);
+  if (!post || post.user_id !== currentUser) return;
+
   if (confirm("Tens a certeza que queres apagar esta publicação?")) { 
-    try {
-      if (actionSheetMediaUrl && actionSheetMediaUrl.includes('fly_bucket')) { const filePath = actionSheetMediaUrl.split('/fly_bucket/')[1]; if (filePath) await supabaseClient.storage.from('fly_bucket').remove([filePath]); }
-      const { error } = await supabaseClient.from('posts').delete().eq('id', actionSheetPostId); if (error) throw error;
-      showToast('Apagada!', 'success'); lastCreatedAt = null; loadFeed(false); 
-    } catch (err) { showToast('Erro ao apagar: ' + err.message, 'error'); }
+    try { 
+      if (post.media_url && post.media_url.includes('fly_bucket')) { 
+        const filePath = post.media_url.split('/fly_bucket/')[1]; 
+        if (filePath) await supabaseClient.storage.from('fly_bucket').remove([filePath]); 
+      } 
+      const { error } = await supabaseClient.from('posts').delete().eq('id', activeVisiblePostId); 
+      if (error) throw error; 
+      showToast('Apagada!', 'success'); 
+      lastCreatedAt = null; 
+      loadFeed(false); 
+    } catch (err) { showToast('Erro ao apagar: ' + err.message, 'error'); } 
   } 
 }
 
+function closeQualityModal(event) { if (event && event.target !== event.currentTarget) return; document.getElementById('qualityModal').style.display = 'none'; activeVideoElement = null; }
+function setVideoQuality(quality) { currentVideoQuality = quality; localStorage.setItem('fly_video_quality', quality); if (activeVideoElement) { if (quality === '480p') { activeVideoElement.style.filter = 'contrast(0.9) brightness(0.9)'; showToast('Economia de dados ativada.', 'success'); } else { activeVideoElement.style.filter = 'none'; showToast(`Qualidade definida para ${quality}.`, 'success'); } } closeQualityModal(); }
+
 // ==========================================
-// PARTILHAS (SHARE SHEET)
+// FEED LOGIC
 // ==========================================
-async function openShareSheet(content, mediaUrl) {
-  currentShareData = { content, mediaUrl }; 
-  document.getElementById('shareSheet').style.display = 'flex';
-  const list = document.getElementById('shareFriendsList'); list.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem;">A carregar...</p>';
-  
-  const { data: friends } = await supabaseClient.from('friendships').select('requester_id, addressee_id').eq('status', 'aceite').or(`requester_id.eq.${currentUser},addressee_id.eq.${currentUser}`).limit(10);
-  if (!friends || friends.length === 0) { list.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem;">Adiciona amigos para partilhares.</p>'; return; }
-  
-  const friendIds = friends.map(f => f.requester_id === currentUser ? f.addressee_id : f.requester_id);
-  const { data: profiles } = await supabaseClient.from('profiles').select('id, username, avatar_url').in('id', friendIds);
-  list.innerHTML = '';
-  if (profiles) profiles.forEach(p => { list.innerHTML += `<div class="share-friend-item" onclick="sendPostToChat('${p.id}')"><img src="${escapeHtml(p.avatar_url || '../assets/default-avatar.png')}"><span>${escapeHtml(p.username.split(' ')[0])}</span></div>`; });
+async function checkUser() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) { window.location.href = 'index.html'; return; }
+  currentUser = session.user.id;
+  const { data: follows } = await supabaseClient.from('follows').select('following_id').eq('follower_id', currentUser);
+  myFollowingIds = follows ? follows.map(f => f.following_id) : []; myFollowingIds.push(currentUser);
+  await loadFeed(false); setupRealtimeBadges(); subscribeToNewPosts();
 }
 
+async function loadFeed(isLoadMore = false) {
+  if (isLoadingFeed) return;
+  isLoadingFeed = true;
+  const feed = document.getElementById('feedContainer');
+  
+  if (!isLoadMore) {
+    feed.innerHTML = `<div class="skeleton-post"></div>`;
+    lastCreatedAt = null;
+    activeVisiblePostId = null; // Reset ao recarregar
+  }
+
+  try {
+    const { data: feedItems, error } = await supabaseClient.rpc('get_home_feed_optimized', { p_limit: PAGE_SIZE, p_cursor: lastCreatedAt, p_user_id: currentUser, p_following_ids: myFollowingIds });
+    if (error) throw error;
+    
+    if (!isLoadMore) { feed.innerHTML = ''; allPosts = []; }
+    
+    if (!feedItems || feedItems.length === 0) {
+      if (!isLoadMore) { feed.innerHTML = `<div class="empty-feed-state"><i class="fa-solid fa-users"></i><h3>O teu feed está vazio</h3><p>Segue pessoas ou cria a tua primeira publicação para começar!</p><button class="btn-primary" style="width: auto; padding: 12px 24px;" onclick="openModal()">Criar Publicação</button></div>`; hasMoreFeed = false; }
+    } else {
+      feedItems.forEach(item => { if (!allPosts.find(p => p.id === item.id)) allPosts.push(item); });
+      renderFeed();
+      lastCreatedAt = feedItems[feedItems.length - 1].created_at;
+      hasMoreFeed = feedItems.length === PAGE_SIZE;
+    }
+  } catch (err) { if (!isLoadMore && feed) feed.innerHTML = `<p style="color:red; text-align:center;">Erro: ${err.message}</p>`; } finally { isLoadingFeed = false; }
+}
+
+function renderFeed() {
+  const feedContainer = document.getElementById('feedContainer'); 
+  feedContainer.innerHTML = '';
+  allPosts.forEach(post => { 
+    if (post.item_type === 'duel') renderDuelCard(post, feedContainer); 
+    else renderPostCard(post, feedContainer); 
+  }); 
+  setTimeout(() => setupVideoObserver(), 100); 
+}
+
+async function setupRealtimeBadges() { updateGlobalChatBadge(currentUser); supabaseClient.channel('realtime-chat-badge').on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `receiver_id=eq.${currentUser}` }, () => { clearTimeout(badgeDebounceTimer); badgeDebounceTimer = setTimeout(() => updateGlobalChatBadge(currentUser), 500); }).subscribe(); }
+function subscribeToNewPosts() { supabaseClient.channel('public:posts').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, (payload) => { if (payload.new.user_id === currentUser) return; if (myFollowingIds.length === 0 || myFollowingIds.includes(payload.new.user_id)) { setTimeout(() => loadFeed(false), 1000); } }).subscribe(); }
+
+async function toggleLike(postId, isLiked) { 
+  const icon = document.getElementById(`like-icon-${postId}`); const countSpan = document.getElementById(`like-count-${postId}`); 
+  if(icon) { if (isLiked) { icon.classList.remove('fa-solid', 'active'); icon.classList.add('fa-regular'); if(countSpan) countSpan.innerText = Math.max(0, parseInt(countSpan.innerText) - 1); } else { icon.classList.remove('fa-regular'); icon.classList.add('fa-solid', 'active'); if(countSpan) countSpan.innerText = parseInt(countSpan.innerText) + 1; } icon.setAttribute('onclick', `toggleLike('${postId}', ${!isLiked})`); }
+  try { if (isLiked) { await supabaseClient.from('likes').delete().eq('post_id', postId).eq('user_id', currentUser); } else { await supabaseClient.from('likes').insert([{ post_id: postId, user_id: currentUser, reaction_type: '❤️' }]); } } catch (err) { if(icon) { if (isLiked) { icon.classList.remove('fa-regular'); icon.classList.add('fa-solid', 'active'); if(countSpan) countSpan.innerText = parseInt(countSpan.innerText) + 1; } else { icon.classList.remove('fa-solid', 'active'); icon.classList.add('fa-regular'); if(countSpan) countSpan.innerText = Math.max(0, parseInt(countSpan.innerText) - 1); } } }
+}
+
+async function toggleSave(postId, isSaved) { 
+  const icon = document.getElementById(`save-icon-${postId}`); if (isSaved) { icon.classList.remove('fa-solid', 'saved'); icon.classList.add('fa-regular'); icon.setAttribute('onclick', `toggleSave('${postId}', false)`); } else { icon.classList.remove('fa-regular'); icon.classList.add('fa-solid', 'saved'); icon.setAttribute('onclick', `toggleSave('${postId}', true)`); }
+  try { if (isSaved) { await supabaseClient.from('saved_posts').delete().eq('post_id', postId).eq('user_id', currentUser); } else { await supabaseClient.from('saved_posts').insert([{ post_id: postId, user_id: currentUser }]); } } catch (err) { if (isSaved) { icon.classList.remove('fa-regular'); icon.classList.add('fa-solid', 'saved'); icon.setAttribute('onclick', `toggleSave('${postId}', true)`); } else { icon.classList.remove('fa-solid', 'saved'); icon.classList.add('fa-regular'); icon.setAttribute('onclick', `toggleSave('${postId}', false)`); } showToast('Erro ao guardar.', 'error'); }
+}
+
+async function openShareSheet(content, mediaUrl) { currentShareData = { content, mediaUrl }; document.getElementById('shareSheet').style.display = 'flex'; const list = document.getElementById('shareFriendsList'); list.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem;">A carregar...</p>'; const { data: friends } = await supabaseClient.from('friendships').select('requester_id, addressee_id').eq('status', 'aceite').or(`requester_id.eq.${currentUser},addressee_id.eq.${currentUser}`).limit(10); if (!friends || friends.length === 0) { list.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem;">Adiciona amigos para partilhares.</p>'; return; } const friendIds = friends.map(f => f.requester_id === currentUser ? f.addressee_id : f.requester_id); const { data: profiles } = await supabaseClient.from('profiles').select('id, username, avatar_url').in('id', friendIds); list.innerHTML = ''; if (profiles) profiles.forEach(p => { const av = (p.avatar_url && p.avatar_url.trim() !== '') ? p.avatar_url : '../assets/default-avatar.png'; list.innerHTML += `<div class="share-friend-item" onclick="sendPostToChat('${p.id}')"><img src="${escapeHtml(av)}"><span>${escapeHtml(p.username.split(' ')[0])}</span></div>`; }); }
 function closeShareSheet(event) { if (event && event.target !== event.currentTarget) return; document.getElementById('shareSheet').style.display = 'none'; }
-
-async function shareAction(type) {
-  if (!currentShareData) return; 
-  const urlToShare = currentShareData.mediaUrl ? currentShareData.mediaUrl : window.location.origin + '/home.html'; 
-  const textToShare = currentShareData.content ? `${currentShareData.content}\n\nVê no FLY: ${urlToShare}` : `Vê esta publicação no FLY: ${urlToShare}`;
-  if (type === 'copy') { await navigator.clipboard.writeText(textToShare); showToast('Link copiado!', 'success'); closeShareSheet(); } 
-  else if (type === 'whatsapp') { window.open(`https://wa.me/?text=${encodeURIComponent(textToShare)}`, '_blank'); closeShareSheet(); }
-}
-
-async function sendPostToChat(friendId) {
-  if (!currentShareData) return; 
-  const urlToShare = currentShareData.mediaUrl ? currentShareData.mediaUrl : window.location.origin + '/home.html'; 
-  const textToSend = `Vê esta publicação no FLY: ${urlToShare}`;
-  const { error } = await supabaseClient.from('messages').insert([{ sender_id: currentUser, receiver_id: friendId, content: textToSend, is_read: false }]);
-  if (error) { showToast('Erro ao enviar.', 'error'); } else { showToast('Enviado no chat!', 'success'); closeShareSheet(); window.location.href = `conversa.html?seller_id=${friendId}`; }
-}
+async function shareAction(type) { if (!currentShareData) return; const urlToShare = currentShareData.mediaUrl ? currentShareData.mediaUrl : window.location.origin + '/home.html'; const textToShare = currentShareData.content ? `${currentShareData.content}\n\nVê no FLY: ${urlToShare}` : `Vê esta publicação no FLY: ${urlToShare}`; if (type === 'copy') { await navigator.clipboard.writeText(textToShare); showToast('Link copiado!', 'success'); closeShareSheet(); } else if (type === 'whatsapp') { window.open(`https://wa.me/?text=${encodeURIComponent(textToShare)}`, '_blank'); closeShareSheet(); } }
+async function sendPostToChat(friendId) { if (!currentShareData) return; const urlToShare = currentShareData.mediaUrl ? currentShareData.mediaUrl : window.location.origin + '/home.html'; const textToSend = `Vê esta publicação no FLY: ${urlToShare}`; const { error } = await supabaseClient.from('messages').insert([{ sender_id: currentUser, receiver_id: friendId, content: textToSend, is_read: false }]); if (error) { showToast('Erro ao enviar.', 'error'); } else { showToast('Enviado no chat!', 'success'); closeShareSheet(); window.location.href = `conversa.html?seller_id=${friendId}`; } }
 
 // ==========================================
 // CRIAR PUBLICAÇÃO
 // ==========================================
 function openModal() { document.getElementById('postContent').value = ''; resetPreview(); document.getElementById('createModal').style.display = 'flex'; document.getElementById('coverUploadArea').style.display = 'none'; }
 function closeModal() { document.getElementById('createModal').style.display = 'none'; resetPreview(); currentRemixOfId = null; isRemixMode = false; }
-function resetPreview() { selectedMediaFile = null; selectedMediaType = null; selectedCoverFile = null; document.getElementById('postMedia').value = ''; document.getElementById('coverInput').value = ''; document.getElementById('mediaPreviewImg').style.display = 'none'; document.getElementById('mediaPreviewVideo').style.display = 'none'; document.getElementById('mediaPreviewImg').src = ''; document.getElementById('mediaPreviewVideo').src = ''; document.getElementById('coverPreview').style.display = 'none'; document.getElementById('coverPreview').src = ''; }
-
-function previewMedia(event) { 
-  const file = event.target.files[0]; if (!file) return; selectedMediaFile = file; selectedMediaType = file.type.startsWith('video/') ? 'video' : 'image'; 
-  const url = URL.createObjectURL(file); const img = document.getElementById('mediaPreviewImg'); const vid = document.getElementById('mediaPreviewVideo'); const coverArea = document.getElementById('coverUploadArea');
-  if (selectedMediaType === 'video') { img.style.display = 'none'; vid.src = url; vid.style.display = 'block'; coverArea.style.display = 'block'; } 
-  else { vid.style.display = 'none'; img.src = url; img.style.display = 'block'; coverArea.style.display = 'none'; } 
+function resetPreview() { 
+  selectedMediaFile = null; selectedMediaType = null; selectedCoverFile = null; 
+  document.getElementById('postMedia').value = ''; document.getElementById('coverInput').value = ''; 
+  const img = document.getElementById('mediaPreviewImg'); img.style.display = 'none'; img.removeAttribute('src');
+  const vid = document.getElementById('mediaPreviewVideo'); vid.style.display = 'none'; vid.removeAttribute('src'); vid.pause();
+  const aud = document.getElementById('mediaPreviewAudio'); aud.style.display = 'none'; aud.removeAttribute('src'); aud.pause();
+  const cov = document.getElementById('coverPreview'); cov.style.display = 'none'; cov.removeAttribute('src');
 }
-
-function previewCover(event) { 
-  const file = event.target.files[0]; if (!file) return; selectedCoverFile = file; const preview = document.getElementById('coverPreview'); preview.src = URL.createObjectURL(file); preview.style.display = 'inline-block'; 
-}
-
+function previewMedia(event) { const file = event.target.files[0]; if (!file) return; selectedMediaFile = file; selectedMediaType = file.type.startsWith('video/') ? 'video' : (file.type.startsWith('audio/') ? 'audio' : 'image'); const url = URL.createObjectURL(file); const img = document.getElementById('mediaPreviewImg'); const vid = document.getElementById('mediaPreviewVideo'); const aud = document.getElementById('mediaPreviewAudio'); const coverArea = document.getElementById('coverUploadArea'); img.style.display = 'none'; vid.style.display = 'none'; aud.style.display = 'none'; coverArea.style.display = 'none'; if (selectedMediaType === 'video') { vid.src = url; vid.style.display = 'block'; coverArea.style.display = 'block'; } else if (selectedMediaType === 'audio') { aud.src = url; aud.style.display = 'block'; } else { img.src = url; img.style.display = 'block'; } }
+function previewCover(event) { const file = event.target.files[0]; if (!file) return; selectedCoverFile = file; const preview = document.getElementById('coverPreview'); preview.src = URL.createObjectURL(file); preview.style.display = 'inline-block'; }
 async function publishPost() { 
   const content = document.getElementById('postContent').value.trim(); const btn = document.getElementById('btnPublishPost'); 
   if (isRemixMode && !selectedMediaFile) { showToast('Para fazer um Remix tens de escolher um vídeo!', 'error'); return; }
   if (!content && !selectedMediaFile) { showToast('Escreve algo ou escolhe uma mídia!', 'error'); return; } 
-  
   btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; btn.disabled = true; 
   let mediaUrl = null; let finalMediaType = null; let coverUrl = null; 
-  
-  if (selectedMediaFile) { 
-    const fileExt = selectedMediaFile.name.split('.').pop(); const fileName = `posts/${Date.now()}.${fileExt}`; 
-    const { error: uploadError } = await supabaseClient.storage.from('fly_bucket').upload(fileName, selectedMediaFile); 
-    if (uploadError) { showToast('Erro: ' + uploadError.message, 'error'); btn.innerHTML = 'Publicar'; btn.disabled = false; return; } 
-    const { data: publicUrl } = supabaseClient.storage.from('fly_bucket').getPublicUrl(fileName); mediaUrl = publicUrl.publicUrl; finalMediaType = selectedMediaType; 
-  } 
-  
-  if (selectedCoverFile) { 
-    const fileExt = selectedCoverFile.name.split('.').pop(); const fileName = `posts/cover_${Date.now()}.${fileExt}`; 
-    const { error: uploadError } = await supabaseClient.storage.from('fly_bucket').upload(fileName, selectedCoverFile); 
-    if (!uploadError) { const { data: publicUrl } = supabaseClient.storage.from('fly_bucket').getPublicUrl(fileName); coverUrl = publicUrl.publicUrl; } 
-  }
-  
+  if (selectedMediaFile) { const fileExt = selectedMediaFile.name.split('.').pop(); const fileName = `posts/${Date.now()}.${fileExt}`; const { error: uploadError } = await supabaseClient.storage.from('fly_bucket').upload(fileName, selectedMediaFile); if (uploadError) { showToast('Erro: ' + uploadError.message, 'error'); btn.innerHTML = 'Publicar'; btn.disabled = false; return; } const { data: publicUrl } = supabaseClient.storage.from('fly_bucket').getPublicUrl(fileName); mediaUrl = publicUrl.publicUrl; finalMediaType = selectedMediaType; } 
+  if (selectedCoverFile) { const fileExt = selectedCoverFile.name.split('.').pop(); const fileName = `posts/cover_${Date.now()}.${fileExt}`; const { error: uploadError } = await supabaseClient.storage.from('fly_bucket').upload(fileName, selectedCoverFile); if (!uploadError) { const { data: publicUrl } = supabaseClient.storage.from('fly_bucket').getPublicUrl(fileName); coverUrl = publicUrl.publicUrl; } }
   const postData = { user_id: currentUser, content, media_url: mediaUrl, media_type: finalMediaType, thumbnail_url: coverUrl, remix_of: currentRemixOfId };
   const { error: dbError } = await supabaseClient.from('posts').insert([postData]); 
-  
   if (dbError) { showToast('Erro: ' + dbError.message, 'error'); btn.innerHTML = 'Publicar'; btn.disabled = false; return; } 
-  
   closeModal(); btn.innerHTML = 'Publicar'; btn.disabled = false; lastCreatedAt = null; loadFeed(false); 
 }
 
 // ==========================================
-// SISTEMA DE REMIX (COMPLETO)
+// REMIX E OUTROS
 // ==========================================
 async function startRemix(postId, authorName) {
-  currentRemixOfId = postId;
-  isRemixMode = true;
-  remixRecordedBlob = null;
-  const original = document.getElementById('remixOriginalVideo');
-  const camera = document.getElementById('remixCameraVideo');
-  const preview = document.getElementById('remixPreviewVideo');
-  const publishButton = document.getElementById('publishRemixButton');
-  
+  currentRemixOfId = postId; isRemixMode = true; remixRecordedBlob = null;
+  const original = document.getElementById('remixOriginalVideo'); const camera = document.getElementById('remixCameraVideo'); const preview = document.getElementById('remixPreviewVideo'); const publishButton = document.getElementById('publishRemixButton');
   remixQuality = document.getElementById('remixQualitySelect').value;
-
   try {
     const { data, error } = await supabaseClient.from('posts').select('id, media_url, media_type').eq('id', postId).single();
     if (error || !data || data.media_type !== 'video' || !data.media_url) throw error || new Error('Vídeo original indisponível');
-    
-    original.pause(); original.removeAttribute('src');
-    original.crossOrigin = 'anonymous'; original.preload = 'metadata'; original.loop = true;
-    original.src = data.media_url; original.load();
-    
-    document.getElementById('remixCaption').value = `Remix de @${authorName}: `;
-    preview.pause(); preview.removeAttribute('src'); preview.style.display = 'none';
-    camera.style.display = 'block';
-    document.querySelector('.remix-studio-grid').style.display = 'grid';
-    publishButton.disabled = true;
-    document.getElementById('remixRecordButton').textContent = 'Gravar (máx. 60 s)';
-    document.getElementById('remixStudio').style.display = 'flex';
-    
-    await startRemixCamera();
-    await waitForRemixVideo(original, 20000);
-  } catch (err) {
-    console.error('Erro ao iniciar Remix:', err);
-    if (remixStream) remixStream.getTracks().forEach(track => track.stop());
-    remixStream = null; cleanupRemixCapture();
-    showToast(err.message || 'Não foi possível abrir o vídeo original para o Remix.', 'error');
-    currentRemixOfId = null; isRemixMode = false;
-  }
+    original.pause(); original.removeAttribute('src'); original.crossOrigin = 'anonymous'; original.preload = 'metadata'; original.loop = true; original.src = data.media_url; original.load();
+    document.getElementById('remixCaption').value = `Remix de @${authorName}: `; preview.pause(); preview.removeAttribute('src'); preview.style.display = 'none'; camera.style.display = 'block';
+    document.querySelector('.remix-studio-grid').style.display = 'grid'; publishButton.disabled = true; document.getElementById('remixRecordButton').textContent = 'Gravar (máx. 60 s)'; document.getElementById('remixStudio').style.display = 'flex';
+    await startRemixCamera(); await waitForRemixVideo(original, 20000);
+  } catch (err) { console.error('Erro ao iniciar Remix:', err); if (remixStream) remixStream.getTracks().forEach(track => track.stop()); remixStream = null; cleanupRemixCapture(); showToast(err.message || 'Não foi possível abrir o vídeo original para o Remix.', 'error'); currentRemixOfId = null; isRemixMode = false; }
 }
-
-async function startRemixCamera() {
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { showToast('Este navegador não suporta gravação de vídeo.', 'error'); return; }
-  try {
-    if (remixStream) remixStream.getTracks().forEach(track => track.stop());
-    const idealWidth = remixQuality === 'light' ? 360 : 480;
-    const idealHeight = remixQuality === 'light' ? 640 : 854;
-    const idealFps = remixQuality === 'light' ? 20 : 24;
-
-    remixStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: remixFacingMode, width: { ideal: idealWidth }, height: { ideal: idealHeight }, frameRate: { ideal: idealFps, max: 30 } },
-      audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 }
-    });
-    const camera = document.getElementById('remixCameraVideo');
-    camera.srcObject = remixStream;
-    await camera.play();
-  } catch (err) {
-    console.error(err); showToast('Permite o acesso à câmara e ao microfone num endereço HTTPS.', 'error');
-  }
-}
-
+async function startRemixCamera() { if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { showToast('Este navegador não suporta gravação de vídeo.', 'error'); return; } try { if (remixStream) remixStream.getTracks().forEach(track => track.stop()); const idealWidth = remixQuality === 'light' ? 360 : 480; const idealHeight = remixQuality === 'light' ? 640 : 854; const idealFps = remixQuality === 'light' ? 20 : 24; remixStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: remixFacingMode, width: { ideal: idealWidth }, height: { ideal: idealHeight }, frameRate: { ideal: idealFps, max: 30 } }, audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } }); const camera = document.getElementById('remixCameraVideo'); camera.srcObject = remixStream; await camera.play(); } catch (err) { console.error(err); showToast('Permite o acesso à câmara e ao microfone num endereço HTTPS.', 'error'); } }
 async function switchRemixCamera() { remixFacingMode = remixFacingMode === 'user' ? 'environment' : 'user'; await startRemixCamera(); }
+function waitForRemixVideo(video, timeoutMs = 15000) { if (video.readyState >= 2 && video.videoWidth > 0) return Promise.resolve(); return new Promise((resolve, reject) => { let settled = false; const finish = (error) => { if (settled) return; settled = true; clearTimeout(timer); video.removeEventListener('loadeddata', onReady); video.removeEventListener('canplay', onReady); video.removeEventListener('error', onError); error ? reject(error) : resolve(); }; const onReady = () => { if (video.readyState >= 2 && video.videoWidth > 0) finish(); }; const onError = () => finish(new Error('O vídeo original não pôde ser descodificado.')); const timer = setTimeout(() => finish(new Error('O vídeo original demorou muito a carregar.')), timeoutMs); video.addEventListener('loadeddata', onReady); video.addEventListener('canplay', onReady); video.addEventListener('error', onError); onReady(); }); }
+function drawRemixVideoCover(ctx, video, x, y, width, height) { if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return; const scale = Math.max(width / video.videoWidth, height / video.videoHeight); const sw = width / scale, sh = height / scale; const sx = (video.videoWidth - sw) / 2, sy = (video.videoHeight - sh) / 2; ctx.drawImage(video, sx, sy, sw, sh, x, y, width, height); }
+function drawRemixComposite() { const canvas = document.getElementById('remixCompositeCanvas'); const original = document.getElementById('remixOriginalVideo'); const camera = document.getElementById('remixCameraVideo'); if (!canvas || !original || !camera) return; canvas.width = remixQuality === 'light' ? 360 : 480; canvas.height = remixQuality === 'light' ? 640 : 854; const ctx = canvas.getContext('2d', { alpha: false }); const halfHeight = canvas.height / 2; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height); drawRemixVideoCover(ctx, original, 0, 0, canvas.width, halfHeight); drawRemixVideoCover(ctx, camera, 0, halfHeight, canvas.width, halfHeight); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(0, halfHeight - 1, canvas.width, 2); const fps = remixQuality === 'light' ? 20 : 24; remixDrawFrame = setTimeout(drawRemixComposite, 1000 / fps); }
+async function createRemixRecordingStream() { const canvas = document.getElementById('remixCompositeCanvas'); const original = document.getElementById('remixOriginalVideo'); if (!canvas.captureStream) throw new Error('A composição de vídeo não é suportada neste navegador.'); await waitForRemixVideo(original, 20000); const camera = document.getElementById('remixCameraVideo'); if (!camera || camera.readyState < 2 || !camera.videoWidth) throw new Error('A imagem da câmara ainda não está pronta.'); if (original.ended) original.currentTime = 0; if (original.paused) await original.play(); if (remixDrawFrame) clearTimeout(remixDrawFrame); drawRemixComposite(); await new Promise(resolve => setTimeout(resolve, 90)); let output; const fps = remixQuality === 'light' ? 20 : 24; try { output = canvas.captureStream(fps); } catch (captureError) { throw new Error('O navegador bloqueou a composição do vídeo original.'); } const tracks = [...output.getVideoTracks()]; const AudioContextClass = window.AudioContext || window.webkitAudioContext; if (AudioContextClass && remixStream?.getAudioTracks().length) { remixAudioContext = new AudioContextClass(); await remixAudioContext.resume(); remixAudioDestination = remixAudioContext.createMediaStreamDestination(); const micSource = remixAudioContext.createMediaStreamSource(new MediaStream(remixStream.getAudioTracks())); const micGain = remixAudioContext.createGain(); micGain.gain.value = 1; micSource.connect(micGain).connect(remixAudioDestination); const captureOriginal = original.captureStream || original.mozCaptureStream; if (captureOriginal) { try { remixOriginalAudioStream = captureOriginal.call(original); if (remixOriginalAudioStream.getAudioTracks().length) { const originalSource = remixAudioContext.createMediaStreamSource(new MediaStream(remixOriginalAudioStream.getAudioTracks())); const originalGain = remixAudioContext.createGain(); originalGain.gain.value = 0.75; originalSource.connect(originalGain).connect(remixAudioDestination); } } catch (audioError) { console.warn('Áudio original indisponível.', audioError); } } tracks.push(...remixAudioDestination.stream.getAudioTracks()); } return new MediaStream(tracks); }
+function cleanupRemixCapture() { if (remixDrawFrame) clearTimeout(remixDrawFrame); remixDrawFrame = null; if (remixStopTimer) clearTimeout(remixStopTimer); remixStopTimer = null; if (remixAudioContext) { remixAudioContext.close().catch(() => {}); } remixAudioContext = null; remixAudioDestination = null; remixOriginalAudioStream = null; }
+async function toggleRemixRecording() { if (remixRecorder && remixRecorder.state === 'recording') { remixRecorder.stop(); return; } if (!remixStream) { showToast('A câmara ainda não está disponível.', 'error'); return; } try { const combinedStream = await createRemixRecordingStream(); const mime = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(type => MediaRecorder.isTypeSupported(type)); if (!mime) throw new Error('Formato de gravação não suportado.'); remixChunks = []; const videoBitrate = remixQuality === 'light' ? 650000 : 1100000; const audioBitrate = remixQuality === 'light' ? 64000 : 96000; const recorderOptions = { mimeType: mime, videoBitsPerSecond: videoBitrate, audioBitsPerSecond: audioBitrate }; try { remixRecorder = new MediaRecorder(combinedStream, recorderOptions); } catch (optionError) { remixRecorder = new MediaRecorder(combinedStream, { mimeType: mime }); } remixRecorder.ondataavailable = event => { if (event.data?.size) remixChunks.push(event.data); }; remixRecorder.onerror = event => { console.error('Erro no MediaRecorder:', event.error); showToast('Ocorreu um erro durante a gravação.', 'error'); }; remixRecorder.onstop = () => { remixRecordedBlob = new Blob(remixChunks, { type: mime }); if (!remixRecordedBlob.size) { showToast('A gravação ficou vazia.', 'error'); document.getElementById('remixRecordButton').textContent = 'Gravar novamente'; combinedStream.getTracks().forEach(track => track.stop()); cleanupRemixCapture(); return; } const preview = document.getElementById('remixPreviewVideo'); if (remixPreviewUrl) URL.revokeObjectURL(remixPreviewUrl); remixPreviewUrl = URL.createObjectURL(remixRecordedBlob); preview.src = remixPreviewUrl; preview.style.display = 'block'; preview.load(); document.querySelector('.remix-studio-grid').style.display = 'none'; document.getElementById('publishRemixButton').disabled = false; document.getElementById('remixRecordButton').textContent = 'Gravar novamente'; combinedStream.getTracks().forEach(track => track.stop()); cleanupRemixCapture(); }; remixRecorder.start(1000); document.getElementById('remixRecordButton').textContent = 'Parar gravação'; remixStopTimer = setTimeout(() => { if (remixRecorder?.state === 'recording') remixRecorder.stop(); }, 60000); } catch (err) { console.error('Erro ao gravar Remix:', err); cleanupRemixCapture(); showToast(err.message || 'Não foi possível iniciar a gravação.', 'error'); } }
+function retakeRemix() { if (remixRecorder?.state === 'recording') remixRecorder.stop(); remixRecordedBlob = null; const preview = document.getElementById('remixPreviewVideo'); preview.pause(); preview.removeAttribute('src'); preview.style.display = 'none'; if (remixPreviewUrl) URL.revokeObjectURL(remixPreviewUrl); remixPreviewUrl = null; document.querySelector('.remix-studio-grid').style.display = 'grid'; document.getElementById('remixCameraVideo').style.display = 'block'; document.getElementById('publishRemixButton').disabled = true; document.getElementById('remixRecordButton').textContent = 'Gravar (máx. 60 s)'; }
+function closeRemixStudio(preserveRemixState = false) { if (remixRecorder?.state === 'recording') remixRecorder.stop(); if (remixStream) remixStream.getTracks().forEach(track => track.stop()); remixStream = null; cleanupRemixCapture(); const original = document.getElementById('remixOriginalVideo'); if (original) { original.pause(); original.removeAttribute('src'); original.load(); } const camera = document.getElementById('remixCameraVideo'); if (camera) camera.srcObject = null; document.getElementById('remixStudio').style.display = 'none'; if (!preserveRemixState) { currentRemixOfId = null; isRemixMode = false; } }
+async function publishRemix() { if (!remixRecordedBlob || !currentRemixOfId) return; const ext = remixRecordedBlob.type.includes('mp4') ? 'mp4' : 'webm'; selectedMediaFile = new File([remixRecordedBlob], `fly-remix-${Date.now()}.${ext}`, { type: remixRecordedBlob.type }); selectedMediaType = 'video'; document.getElementById('postContent').value = document.getElementById('remixCaption').value.trim(); closeRemixStudio(true); await publishPost(); }
 
-function waitForRemixVideo(video, timeoutMs = 15000) {
-  if (video.readyState >= 2 && video.videoWidth > 0) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    let settled = false;
-    const finish = (error) => {
-      if (settled) return; settled = true; clearTimeout(timer);
-      video.removeEventListener('loadeddata', onReady); video.removeEventListener('canplay', onReady); video.removeEventListener('error', onError);
-      error ? reject(error) : resolve();
-    };
-    const onReady = () => { if (video.readyState >= 2 && video.videoWidth > 0) finish(); };
-    const onError = () => finish(new Error('O vídeo original não pôde ser descodificado.'));
-    const timer = setTimeout(() => finish(new Error('O vídeo original demorou muito a carregar.')), timeoutMs);
-    video.addEventListener('loadeddata', onReady); video.addEventListener('canplay', onReady); video.addEventListener('error', onError); onReady();
-  });
-}
+function closeSearchModal() { document.getElementById('searchModal').style.display = 'none'; }
+function switchSearchTab(tab, btnElement) { currentSearchTab = tab; document.querySelectorAll('.search-tab').forEach(el => el.classList.remove('active')); if (btnElement) btnElement.classList.add('active'); const input = document.querySelector('#searchModal .search-input-modal'); if (input && input.value) filterPosts(input.value); }
+function filterPosts(query) { const resultsDiv = document.getElementById('searchResults'); if (!query) { resultsDiv.innerHTML = "Escreve algo."; return; } let filtered = allPosts.filter(p => p.content && p.content.toLowerCase().includes(query.toLowerCase())); if (currentSearchTab === 'seguindo') { filtered = filtered.filter(p => myFollowingIds.includes(p.user_id) && p.user_id !== currentUser); } else if (currentSearchTab === 'videos') { filtered = filtered.filter(p => p.media_type === 'video'); } else if (currentSearchTab === 'explorar') { filtered = filtered.sort(() => 0.5 - Math.random()); } if (filtered.length === 0) { resultsDiv.innerHTML = "Nenhum post encontrado."; return; } resultsDiv.innerHTML = ''; filtered.forEach(p => { const author = p.author_username ? p.author_username : 'User'; resultsDiv.innerHTML += `<div style="background:rgba(255,255,255,0.1); padding:10px; border-radius:10px; margin-bottom:10px; text-align:left;"><strong style="color:var(--neon)">${escapeHtml(author)}:</strong> ${escapeHtml(p.content)}</div>`; }); }
 
-function drawRemixVideoCover(ctx, video, x, y, width, height) {
-  if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
-  const scale = Math.max(width / video.videoWidth, height / video.videoHeight);
-  const sw = width / scale, sh = height / scale;
-  const sx = (video.videoWidth - sw) / 2, sy = (video.videoHeight - sh) / 2;
-  ctx.drawImage(video, sx, sy, sw, sh, x, y, width, height);
-}
+function setupOffline() { const banner = document.getElementById('offlineBanner'); if (!banner) return; const update = () => banner.classList.toggle('show', !navigator.onLine); window.addEventListener('online', update); window.addEventListener('offline', update); update(); }
 
-function drawRemixComposite() {
-  const canvas = document.getElementById('remixCompositeCanvas');
-  const original = document.getElementById('remixOriginalVideo');
-  const camera = document.getElementById('remixCameraVideo');
-  if (!canvas || !original || !camera) return;
-  
-  canvas.width = remixQuality === 'light' ? 360 : 480;
-  canvas.height = remixQuality === 'light' ? 640 : 854;
-
-  const ctx = canvas.getContext('2d', { alpha: false });
-  const halfHeight = canvas.height / 2;
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  
-  drawRemixVideoCover(ctx, original, 0, 0, canvas.width, halfHeight);
-  drawRemixVideoCover(ctx, camera, 0, halfHeight, canvas.width, halfHeight);
-  
-  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(0, halfHeight - 1, canvas.width, 2);
-  
-  const fps = remixQuality === 'light' ? 20 : 24;
-  remixDrawFrame = setTimeout(drawRemixComposite, 1000 / fps);
-}
-
-async function createRemixRecordingStream() {
-  const canvas = document.getElementById('remixCompositeCanvas');
-  const original = document.getElementById('remixOriginalVideo');
-  if (!canvas.captureStream) throw new Error('A composição de vídeo não é suportada neste navegador.');
-  await waitForRemixVideo(original, 20000);
-  const camera = document.getElementById('remixCameraVideo');
-  if (!camera || camera.readyState < 2 || !camera.videoWidth) throw new Error('A imagem da câmara ainda não está pronta.');
-  if (original.ended) original.currentTime = 0;
-  if (original.paused) await original.play();
-  
-  if (remixDrawFrame) clearTimeout(remixDrawFrame);
-  drawRemixComposite();
-  await new Promise(resolve => setTimeout(resolve, 90));
-  
-  let output;
-  const fps = remixQuality === 'light' ? 20 : 24;
-  try { output = canvas.captureStream(fps); } catch (captureError) { throw new Error('O navegador bloqueou a composição do vídeo original.'); }
-  const tracks = [...output.getVideoTracks()];
-  
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (AudioContextClass && remixStream?.getAudioTracks().length) {
-    remixAudioContext = new AudioContextClass(); await remixAudioContext.resume();
-    remixAudioDestination = remixAudioContext.createMediaStreamDestination();
-    const micSource = remixAudioContext.createMediaStreamSource(new MediaStream(remixStream.getAudioTracks()));
-    const micGain = remixAudioContext.createGain(); micGain.gain.value = 1;
-    micSource.connect(micGain).connect(remixAudioDestination);
-    
-    const captureOriginal = original.captureStream || original.mozCaptureStream;
-    if (captureOriginal) {
-      try {
-        remixOriginalAudioStream = captureOriginal.call(original);
-        if (remixOriginalAudioStream.getAudioTracks().length) {
-          const originalSource = remixAudioContext.createMediaStreamSource(new MediaStream(remixOriginalAudioStream.getAudioTracks()));
-          const originalGain = remixAudioContext.createGain(); originalGain.gain.value = 0.75;
-          originalSource.connect(originalGain).connect(remixAudioDestination);
-        }
-      } catch (audioError) { console.warn('Áudio original indisponível.', audioError); }
-    }
-    tracks.push(...remixAudioDestination.stream.getAudioTracks());
-  }
-  return new MediaStream(tracks);
-}
-
-function cleanupRemixCapture() { 
-  if (remixDrawFrame) clearTimeout(remixDrawFrame); remixDrawFrame = null; 
-  if (remixStopTimer) clearTimeout(remixStopTimer); remixStopTimer = null; 
-  if (remixAudioContext) { remixAudioContext.close().catch(() => {}); } 
-  remixAudioContext = null; remixAudioDestination = null; remixOriginalAudioStream = null; 
-}
-
-async function toggleRemixRecording() {
-  if (remixRecorder && remixRecorder.state === 'recording') { remixRecorder.stop(); return; }
-  if (!remixStream) { showToast('A câmara ainda não está disponível.', 'error'); return; }
-  try {
-    const combinedStream = await createRemixRecordingStream();
-    const mime = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(type => MediaRecorder.isTypeSupported(type));
-    if (!mime) throw new Error('Formato de gravação não suportado.');
-    remixChunks = [];
-    
-    const videoBitrate = remixQuality === 'light' ? 650000 : 1100000;
-    const audioBitrate = remixQuality === 'light' ? 64000 : 96000;
-    const recorderOptions = { mimeType: mime, videoBitsPerSecond: videoBitrate, audioBitsPerSecond: audioBitrate };
-    
-    try { remixRecorder = new MediaRecorder(combinedStream, recorderOptions); }
-    catch (optionError) { remixRecorder = new MediaRecorder(combinedStream, { mimeType: mime }); }
-    
-    remixRecorder.ondataavailable = event => { if (event.data?.size) remixChunks.push(event.data); };
-    remixRecorder.onerror = event => { console.error('Erro no MediaRecorder:', event.error); showToast('Ocorreu um erro durante a gravação.', 'error'); };
-    remixRecorder.onstop = () => {
-      remixRecordedBlob = new Blob(remixChunks, { type: mime });
-      if (!remixRecordedBlob.size) {
-        showToast('A gravação ficou vazia.', 'error'); document.getElementById('remixRecordButton').textContent = 'Gravar novamente';
-        combinedStream.getTracks().forEach(track => track.stop()); cleanupRemixCapture(); return;
-      }
-      const preview = document.getElementById('remixPreviewVideo');
-      if (remixPreviewUrl) URL.revokeObjectURL(remixPreviewUrl);
-      remixPreviewUrl = URL.createObjectURL(remixRecordedBlob);
-      preview.src = remixPreviewUrl; preview.style.display = 'block'; preview.load();
-      document.querySelector('.remix-studio-grid').style.display = 'none';
-      document.getElementById('publishRemixButton').disabled = false;
-      document.getElementById('remixRecordButton').textContent = 'Gravar novamente';
-      combinedStream.getTracks().forEach(track => track.stop());
-      cleanupRemixCapture();
-    };
-    remixRecorder.start(1000);
-    document.getElementById('remixRecordButton').textContent = 'Parar gravação';
-    remixStopTimer = setTimeout(() => { if (remixRecorder?.state === 'recording') remixRecorder.stop(); }, 60000);
-  } catch (err) {
-    console.error('Erro ao gravar Remix:', err); cleanupRemixCapture(); showToast(err.message || 'Não foi possível iniciar a gravação.', 'error');
-  }
-}
-
-function retakeRemix() {
-  if (remixRecorder?.state === 'recording') remixRecorder.stop();
-  remixRecordedBlob = null;
-  const preview = document.getElementById('remixPreviewVideo');
-  preview.pause(); preview.removeAttribute('src'); preview.style.display = 'none';
-  if (remixPreviewUrl) URL.revokeObjectURL(remixPreviewUrl);
-  remixPreviewUrl = null;
-  document.querySelector('.remix-studio-grid').style.display = 'grid';
-  document.getElementById('remixCameraVideo').style.display = 'block';
-  document.getElementById('publishRemixButton').disabled = true;
-  document.getElementById('remixRecordButton').textContent = 'Gravar (máx. 60 s)';
-}
-
-function closeRemixStudio(preserveRemixState = false) {
-  if (remixRecorder?.state === 'recording') remixRecorder.stop();
-  if (remixStream) remixStream.getTracks().forEach(track => track.stop());
-  remixStream = null; cleanupRemixCapture();
-  const original = document.getElementById('remixOriginalVideo'); if (original) { original.pause(); original.removeAttribute('src'); original.load(); }
-  const camera = document.getElementById('remixCameraVideo'); if (camera) camera.srcObject = null;
-  document.getElementById('remixStudio').style.display = 'none';
-  if (!preserveRemixState) { currentRemixOfId = null; isRemixMode = false; }
-}
-
-async function publishRemix() {
-  if (!remixRecordedBlob || !currentRemixOfId) return;
-  const ext = remixRecordedBlob.type.includes('mp4') ? 'mp4' : 'webm';
-  selectedMediaFile = new File([remixRecordedBlob], `fly-remix-${Date.now()}.${ext}`, { type: remixRecordedBlob.type });
-  selectedMediaType = 'video';
-  document.getElementById('postContent').value = document.getElementById('remixCaption').value.trim();
-  closeRemixStudio(true);
-  await publishPost();
-}
-
-// ==========================================
-// PESQUISA E VÍDEO QUALITY
-// ==========================================
-function openSearch() { document.getElementById('searchModal').style.display = 'flex'; }
-function filterPosts(query) { const resultsDiv = document.getElementById('searchResults'); if (!query) { resultsDiv.innerHTML = "Escreve algo."; return; } const filtered = allPosts.filter(p => p.content && p.content.toLowerCase().includes(query.toLowerCase())); if (filtered.length === 0) { resultsDiv.innerHTML = "Nenhum post encontrado."; return; } resultsDiv.innerHTML = ''; filtered.forEach(p => { const author = p.author_username ? p.author_username : 'User'; resultsDiv.innerHTML += `<div style="background:rgba(255,255,255,0.1); padding:10px; border-radius:10px; margin-bottom:10px; text-align:left;"><strong style="color:var(--neon)">${escapeHtml(author)}:</strong> ${escapeHtml(p.content)}</div>`; }); }
-
-function openVideoQualityMenu() { if (!actionSheetPostId) return; activeVideoElement = document.querySelector(`#post-${actionSheetPostId} video`); closeActionSheet(); document.getElementById('qualityModal').style.display = 'flex'; document.querySelectorAll('#qualityModal .sheet-btn').forEach(btn => { btn.classList.remove('active'); if (btn.innerText.toLowerCase().includes(currentVideoQuality.toLowerCase()) || (currentVideoQuality === 'auto' && btn.innerText.includes('Auto'))) btn.classList.add('active'); }); }
-function closeQualityModal(event) { if (event && event.target !== event.currentTarget) return; document.getElementById('qualityModal').style.display = 'none'; activeVideoElement = null; }
-function setVideoQuality(quality) { currentVideoQuality = quality; localStorage.setItem('fly_video_quality', quality); if (activeVideoElement) { if (quality === '480p') { activeVideoElement.style.filter = 'contrast(0.9) brightness(0.9)'; showToast('Economia de dados ativada.', 'success'); } else { activeVideoElement.style.filter = 'none'; showToast(`Qualidade definida para ${quality}.`, 'success'); } } closeQualityModal(); }
-
-// ==========================================
-// LIVE E INICIALIZAÇÃO
-// ==========================================
-function startLive() {
-  window.location.href = `live.html?host=${currentUser}&role=host`;
-}
-
-// ==========================================
-// UTILS EXTRAS (OFFLINE, PTR)
-// ==========================================
-function setupOffline() {
-  const banner = document.getElementById('offlineBanner');
-  if (!banner) return;
-  const update = () => banner.classList.toggle('show', !navigator.onLine);
-  window.addEventListener('online', update);
-  window.addEventListener('offline', update);
-  update();
-}
-
-function setupPTR() {
-  const ptr = document.getElementById('ptrIndicator');
-  if (!ptr) return;
-
-  window.addEventListener('touchstart', (e) => {
-    if (window.scrollY === 0) {
-      startY = e.touches[0].clientY;
-      isPulling = true;
-    }
-  }, { passive: true });
-
-  window.addEventListener('touchmove', (e) => {
-    if (!isPulling || window.scrollY > 0) return;
-    const currentY = e.touches[0].clientY;
-    const pullDist = currentY - startY;
-    
-    if (pullDist > 0) {
-      ptr.classList.add('show');
-      if (pullDist > PTR_THRESHOLD) {
-        ptr.classList.add('active');
-      } else {
-        ptr.classList.remove('active');
-      }
-    }
-  }, { passive: true });
-
-  window.addEventListener('touchend', () => {
-    if (!isPulling) return;
-    isPulling = false;
-    
-    if (ptr.classList.contains('active')) {
-      loadNewPosts(); 
-      if(typeof showToast === 'function') showToast("A atualizar feed...", "success");
-    }
-    ptr.classList.remove('show', 'active');
-  });
-}
-
-// Arranque
+// ARRANQUE
 setupOffline();
-setupPTR();
 checkUser();
