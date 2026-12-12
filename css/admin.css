@@ -1,0 +1,44 @@
+body { background: var(--bg-color); background-image: var(--bg-gradient); min-height: 100vh; }
+    .header { padding: 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: rgba(3, 7, 18, 0.95); backdrop-filter: blur(10px); z-index: 100; border-bottom: 1px solid var(--danger); }
+    .header i { color: white; font-size: 1.5rem; cursor: pointer; }
+    .header-title { color: var(--danger); font-size: 1.2rem; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+    
+    .tabs { display: flex; gap: 10px; padding: 15px; overflow-x: auto; scrollbar-width: none; }
+    .tab { padding: 10px 20px; border-radius: 25px; background: var(--glass-bg); border: 1px solid var(--glass-border); font-size: 0.9rem; color: var(--text-muted); cursor: pointer; white-space: nowrap; font-weight: bold; transition: 0.3s; }
+    .tab.active { background: var(--danger); color: white; border-color: var(--danger); box-shadow: 0 0 15px rgba(255, 51, 102, 0.4); }
+
+    .content-area { padding: 0 15px 90px 15px; display: flex; flex-direction: column; gap: 15px; }
+    .admin-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 15px; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+    .admin-card-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px; }
+    .admin-card-title { font-weight: bold; color: white; font-size: 0.95rem; }
+    .admin-card-type { font-size: 0.75rem; color: var(--neon); background: rgba(0, 204, 255, 0.1); padding: 3px 8px; border-radius: 5px; font-weight: bold; }
+    
+    .report-reason { background: rgba(255, 51, 102, 0.1); border-left: 3px solid var(--danger); padding: 10px; border-radius: 5px; font-size: 0.85rem; color: #ccc; font-style: italic; }
+    
+    .admin-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 5px; }
+    .btn-action { flex: 1; padding: 8px; border-radius: 8px; border: none; font-size: 0.8rem; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 5px; transition: 0.2s; min-width: 100px; }
+    .btn-ignore { background: rgba(255,255,255,0.1); color: white; }
+    .btn-delete { background: var(--danger); color: white; }
+    .btn-suspend { background: #ffb300; color: #000; }
+    .btn-end { background: var(--primary); color: white; }
+    .btn-promote { background: #a855f7; color: white; }
+    .btn-demote { background: rgba(255,255,255,0.1); color: white; }
+    .btn-reactivate { background: var(--success); color: #000; }
+    .btn-disabled { background: rgba(255,255,255,0.05); color: var(--text-muted); cursor: not-allowed; border: 1px dashed var(--text-muted); }
+
+    .empty-state { text-align: center; color: var(--text-muted); padding: 40px 20px; }
+    .empty-state i { font-size: 3rem; margin-bottom: 15px; opacity: 0.5; }
+    
+    /* CARD DE UTILIZADOR */
+    .user-admin-card { display: flex; align-items: center; justify-content: space-between; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 15px; padding: 15px; margin-bottom: 10px; }
+    .user-admin-info { display: flex; align-items: center; gap: 15px; }
+    .user-admin-info img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--glass-border); }
+    .user-admin-name { color: white; font-weight: bold; font-size: 0.95rem; }
+    .user-admin-badges { display: flex; gap: 5px; margin-top: 4px; }
+    .badge-role { font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+    .role-admin { background: rgba(168, 85, 247, 0.2); color: #a855f7; }
+    .role-user { background: rgba(255,255,255,0.1); color: var(--text-muted); }
+    .role-suspended { background: rgba(255, 51, 102, 0.2); color: var(--danger); }
+    
+    /* SKELETONS */
+    .skeleton-admin-card { height: 150px; border-radius: 15px; background: var(--glass-bg); border: 1px solid var(--glass-border); position: relative; overflow: hidden; }

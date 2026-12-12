@@ -1,0 +1,31 @@
+body { background: var(--bg-color); background-image: var(--bg-gradient); min-height: 100vh; padding-bottom: 80px; }
+    .header { padding: 20px; display: flex; justify-content: space-between; align-items: center; background: rgba(3, 7, 18, 0.95); border-bottom: 1px solid var(--glass-border); position: sticky; top: 0; z-index: 100; }
+    .header i { color: white; font-size: 1.5rem; cursor: pointer; }
+    .header-title { color: white; font-size: 1.2rem; font-weight: bold; }
+    .form-container { padding: 20px; max-width: 600px; margin: 0 auto; }
+    .question-input { width: 100%; background: rgba(255,255,255,0.05); border: 2px solid var(--neon); border-radius: 15px; padding: 15px; color: white; font-size: 1.2rem; font-weight: bold; text-align: center; outline: none; margin-bottom: 25px; }
+    .question-input:focus { box-shadow: 0 0 15px rgba(0, 204, 255, 0.4); }
+    .options-container { display: flex; gap: 15px; margin-bottom: 25px; position: relative; }
+    .vs-divider { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: linear-gradient(45deg, #7e22ce, #ec4899); color: white; font-weight: 900; font-style: italic; width: 45px; height: 45px; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 4px solid var(--bg-color); z-index: 10; box-shadow: 0 0 15px rgba(236, 72, 153, 0.5); }
+    .option-box { flex: 1; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 20px; padding: 15px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .option-box label { color: white; font-weight: bold; font-size: 0.9rem; align-self: flex-start; }
+    .opt-text-input { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: 10px; padding: 10px; color: white; outline: none; text-align: center; font-weight: bold; }
+    .img-upload-box { width: 100%; height: 120px; border: 2px dashed rgba(255,255,255,0.2); border-radius: 12px; display: flex; justify-content: center; align-items: center; flex-direction: column; color: var(--text-muted); cursor: pointer; position: relative; overflow: hidden; background: rgba(0,0,0,0.5); }
+    .img-upload-box input { position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 10; }
+    .img-preview { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: none; z-index: 5; }
+    
+    .settings-row { display: flex; gap: 15px; margin-bottom: 15px; }
+    .setting-group { flex: 1; }
+    .setting-group label { display: block; color: var(--neon); font-size: 0.85rem; margin-bottom: 5px; font-weight: bold; }
+    .setting-group select { width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border); color: white; padding: 12px; border-radius: 10px; outline: none; font-size: 0.9rem; appearance: none; }
+    
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; background: var(--glass-bg); padding: 15px; border-radius: 12px; border: 1px solid var(--glass-border); margin-bottom: 15px; }
+    .toggle-row span { color: white; font-weight: bold; font-size: 0.95rem; display: flex; align-items: center; gap: 10px; }
+    .toggle-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #333; transition: .4s; border-radius: 34px; }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+    input:checked + .slider { background-color: var(--neon); }
+    input:checked + .slider:before { transform: translateX(24px); }
+    .btn-publish { width: 100%; padding: 18px; border-radius: 15px; background: linear-gradient(90deg, #7e22ce, #a855f7); color: white; font-size: 1.1rem; font-weight: bold; border: none; cursor: pointer; box-shadow: 0 0 20px rgba(168, 85, 247, 0.4); display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .btn-publish:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
