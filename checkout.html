@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLY - Finalizar Compra</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/checkout.css">
+</head>
+<body>
+  <header class="header">
+    <i class="fa-solid fa-arrow-left" onclick="window.history.back()" style="font-size: 1.5rem; cursor: pointer;"></i>
+    <div class="header-title"><img src="../assets/logo.png" alt="FLY"> Pagamento</div>
+    <div style="width: 24px;"></div>
+  </header>
+
+  <div class="checkout-container">
+    <div class="order-summary">
+      <h3>Total a Pagar</h3>
+      <div class="order-total" id="checkoutTotal">0 Kz</div>
+    </div>
+
+    <div class="payment-methods">
+      <h4>Escolhe o método de pagamento:</h4>
+      <div class="method-card selected" onclick="selectMethod('multicaixa', this)">
+        <div class="method-icon" style="background: rgba(0, 102, 255, 0.2); color: #0066ff;"><i class="fa-solid fa-building-columns"></i></div>
+        <div class="method-info"><h4>Multicaixa Express</h4><p>Paga com o teu telemóvel</p></div>
+        <i class="fa-solid fa-circle-check check-circle"></i>
+      </div>
+      <div class="method-card" onclick="selectMethod('transferencia', this)">
+        <div class="method-icon" style="background: rgba(255, 179, 0, 0.2); color: #ffb300;"><i class="fa-solid fa-money-bill-transfer"></i></div>
+        <div class="method-info"><h4>Transferência Bancária</h4><p>IBAN ou dados bancários</p></div>
+        <i class="fa-solid fa-circle-check check-circle"></i>
+      </div>
+      <div class="method-card" onclick="selectMethod('cartao', this)">
+        <div class="method-icon" style="background: rgba(168, 85, 247, 0.2); color: #a855f7;"><i class="fa-solid fa-credit-card"></i></div>
+        <div class="method-info"><h4>Cartão de Crédito/Débito</h4><p>Visa, Mastercard (Internacional)</p></div>
+        <i class="fa-solid fa-circle-check check-circle"></i>
+      </div>
+    </div>
+    <p id="paymentError" style="color: var(--danger); text-align: center; margin-top: 15px; font-weight: bold;"></p>
+  </div>
+
+  <div class="btn-pay">
+    <button onclick="processPayment()" id="btnPay"><i class="fa-solid fa-lock"></i> Pagar <span id="btnAmount">0 Kz</span></button>
+  </div>
+
+  <div class="success-modal" id="successModal">
+    <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+    <h2>Pagamento Aprovado!</h2>
+    <p>O teu pedido foi processado com sucesso.</p>
+    <a href="compras.html" class="btn-back-home">Ver Minhas Compras</a>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/pages/checkout.part1.js"></script>
+</body>
+</html>

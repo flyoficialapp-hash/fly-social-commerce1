@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#030712">
+  <title>FLY · Grupos</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/grupos.css">
+</head>
+<body class="page-grupos">
+
+  <header class="header-grupos">
+    <a href="home.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+    <h1>Reunir Cambas</h1>
+    <button class="btn-new-group" onclick="openCreateGroup()">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+  </header>
+
+  <div class="tabs-grupos">
+    <button class="tab-g active" data-tab="meus" onclick="switchGroupTab('meus')">Meus Grupos</button>
+    <button class="tab-g" data-tab="explorar" onclick="switchGroupTab('explorar')">Explorar</button>
+  </div>
+
+  <div class="search-bar-g">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="text" id="searchGroups" placeholder="Procurar grupo..." oninput="filterGroups(this.value)">
+  </div>
+
+  <div class="groups-list" id="groupsList">
+    <div class="empty-groups">
+      <i class="fa-solid fa-spinner fa-spin"></i>
+      <p>A carregar grupos...</p>
+    </div>
+  </div>
+
+  <!-- MODAL CRIAR GRUPO -->
+  <div class="modal-g" id="createGroupModal" onclick="closeCreateGroup(event)">
+    <div class="modal-g-content" onclick="event.stopPropagation()">
+      <div class="modal-g-header">
+        <h2>Novo Grupo</h2>
+        <i class="fa-solid fa-xmark" onclick="closeCreateGroup()"></i>
+      </div>
+
+      <div class="group-cover-picker" onclick="document.getElementById('groupCoverInput').click()">
+        <img id="groupCoverPreview" src="">
+        <div class="cover-placeholder" id="coverPlaceholder">
+          <i class="fa-solid fa-image"></i>
+          <span>Adicionar capa</span>
+        </div>
+        <input type="file" id="groupCoverInput" accept="image/*" style="display:none" onchange="previewGroupCover(event)">
+      </div>
+
+      <div class="form-g">
+        <label>Nome do Grupo *</label>
+        <input type="text" id="groupName" maxlength="60" placeholder="Ex: Cambas de Luanda" required>
+
+        <label>Descrição</label>
+        <textarea id="groupDesc" maxlength="300" placeholder="Sobre o que é o grupo?" rows="3"></textarea>
+
+        <label class="check-private">
+          <input type="checkbox" id="groupPrivate">
+          <span class="check-box-g" aria-hidden="true"></span>
+          <span>Grupo privado (só entra quem for convidado)</span>
+        </label>
+      </div>
+
+      <button class="btn-create-g" id="btnCreateGroup" onclick="createGroup()">
+        <span>Criar Grupo</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/pages/grupos.part1.js"></script>
+</body>
+</html>

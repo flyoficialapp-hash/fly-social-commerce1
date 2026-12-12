@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>FLY - Configurações</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/configuracoes.css">
+  <script src="../js/pages/configuracoes.part1.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <i class="fa-solid fa-arrow-left" onclick="window.location.href='perfil.html'" style="font-size: 1.5rem; cursor: pointer;"></i>
+    <div class="header-title"><img src="../assets/logo.png" alt="FLY"> Definições</div>
+    <div style="width: 24px;"></div>
+  </header>
+
+  <div class="settings-container">
+    <p class="settings-group-title">Idioma e Região</p>
+    <div class="settings-group">
+      <div class="settings-item" style="cursor: default;">
+        <div class="settings-item-left">
+          <div class="settings-icon icon-blue"><i class="fa-solid fa-globe"></i></div>
+          <div class="settings-text"><h4>Idioma Padrão</h4><p>Para traduções automáticas no chat</p></div>
+        </div>
+        <select id="languageSelect" class="input-glass" onchange="changeLanguage(this.value)"></select>
+      </div>
+    </div>
+
+    <p class="settings-group-title">Conta e Segurança</p>
+    <div class="settings-group">
+      <div class="settings-item" onclick="window.location.href='editar_perfil.html'">
+        <div class="settings-item-left"><div class="settings-icon icon-blue"><i class="fa-solid fa-user-pen"></i></div><div class="settings-text"><h4>Editar Perfil</h4><p>Foto, nome e biografia</p></div></div>
+        <i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="settings-item" onclick="openModal('modalPassword')">
+        <div class="settings-item-left"><div class="settings-icon icon-blue"><i class="fa-solid fa-lock"></i></div><div class="settings-text"><h4>Alterar Palavra-passe</h4><p>Muda a sua senha de acesso</p></div></div>
+        <i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="settings-item" onclick="openModal('modalEmail')">
+        <div class="settings-item-left"><div class="settings-icon icon-blue"><i class="fa-solid fa-envelope"></i></div><div class="settings-text"><h4>Alterar E-mail</h4><p>Atualiza o teu endereço de e-mail</p></div></div>
+        <i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="settings-item" onclick="logoutOtherDevices()">
+        <div class="settings-item-left"><div class="settings-icon icon-red"><i class="fa-solid fa-desktop"></i></div><div class="settings-text"><h4>Terminar outras sessões</h4><p>Desconectar outros dispositivos</p></div></div>
+        <i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="settings-item">
+        <div class="settings-item-left"><div class="settings-icon icon-green"><i class="fa-solid fa-shield-halved"></i></div><div class="settings-text"><h4>Autenticação 2FA</h4><p>Proteção extra com código</p></div></div>
+        <label class="toggle-switch"><input type="checkbox" id="toggle2FA" onchange="updateSetting('is_2fa_enabled', this)"><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <p class="settings-group-title">Acessibilidade</p>
+    <div class="settings-group">
+      <div class="settings-item" onclick="openModal('modalFontSize')">
+        <div class="settings-item-left"><div class="settings-icon icon-orange"><i class="fa-solid fa-text-height"></i></div><div class="settings-text"><h4>Tamanho da Fonte</h4><p>Ajusta o texto da aplicação</p></div></div>
+        <i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+    </div>
+
+    <p class="settings-group-title">Privacidade</p>
+    <div class="settings-group">
+      <div class="settings-item">
+        <div class="settings-item-left"><div class="settings-icon icon-purple"><i class="fa-solid fa-eye-slash"></i></div><div class="settings-text"><h4>Conta Privada</h4><p>Só seguidores veem os seus posts</p></div></div>
+        <label class="toggle-switch"><input type="checkbox" id="togglePrivate" onchange="updateSetting('is_private', this)"><span class="slider"></span></label>
+      </div>
+      <div class="settings-item">
+        <div class="settings-item-left"><div class="settings-icon icon-purple"><i class="fa-solid fa-ghost"></i></div><div class="settings-text"><h4>Esconder Estado Online</h4><p>Ninguém vê quando estás online</p></div></div>
+        <label class="toggle-switch"><input type="checkbox" id="toggleHideOnline" onchange="updateSetting('hide_online_status', this)"><span class="slider"></span></label>
+      </div>
+      <div class="settings-item" style="cursor: default;">
+        <div class="settings-item-left"><div class="settings-icon icon-purple"><i class="fa-solid fa-comment-slash"></i></div><div class="settings-text"><h4>Quem pode enviar mensagens</h4><p>Filtra quem fala contigo</p></div></div>
+        <select id="messagePrivacySelect" class="input-glass" onchange="saveMessagePrivacy(this.value)">
+          <option value="todos">Todos</option>
+          <option value="amigos">Amigos</option>
+          <option value="ninguem">Ninguém</option>
+        </select>
+      </div>
+      <div class="settings-item" onclick="window.location.href='lista_usuarios.html?type=bloqueados'">
+        <div class="settings-item-left"><div class="settings-icon icon-purple"><i class="fa-solid fa-ban"></i></div><div class="settings-text"><h4>Utilizadores Bloqueados</h4><p>Gere a tua lista de bloqueios</p></div></div>
+        <i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+    </div>
+
+    <p class="settings-group-title">Notificações</p>
+    <div class="settings-group">
+      <div class="settings-item">
+        <div class="settings-item-left"><div class="settings-icon icon-blue"><i class="fa-solid fa-heart"></i></div><div class="settings-text"><h4>Likes e Comentários</h4><p>Avisar quando interagem contigo</p></div></div>
+        <label class="toggle-switch"><input type="checkbox" id="toggleNotifyLikes" onchange="updateSetting('notify_likes', this)"><span class="slider"></span></label>
+      </div>
+      <div class="settings-item">
+        <div class="settings-item-left"><div class="settings-icon icon-blue"><i class="fa-solid fa-user-plus"></i></div><div class="settings-text"><h4>Novos Seguidores</h4><p>Avisar quando te seguem</p></div></div>
+        <label class="toggle-switch"><input type="checkbox" id="toggleNotifyFollows" onchange="updateSetting('notify_follows', this)"><span class="slider"></span></label>
+      </div>
+      <div class="settings-item">
+        <div class="settings-item-left"><div class="settings-icon icon-blue"><i class="fa-solid fa-bell"></i></div><div class="settings-text"><h4>Notificações Push</h4><p>Alertas no telemóvel</p></div></div>
+        <label class="toggle-switch"><input type="checkbox" id="togglePush" onchange="updateSetting('push_notifications', this)"><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <p class="settings-group-title">Marketplace (Vendas)</p>
+    <div class="settings-group">
+      <div class="settings-item">
+        <div class="settings-item-left"><div class="settings-icon icon-gold"><i class="fa-solid fa-umbrella-beach"></i></div><div class="settings-text"><h4>Modo de Férias</h4><p>Pausa todos os teus anúncios</p></div></div>
+        <label class="toggle-switch"><input type="checkbox" id="toggleVacation" onchange="updateSetting('vacation_mode', this)"><span class="slider"></span></label>
+      </div>
+      <div class="settings-item" onclick="openModal('modalPayment')">
+        <div class="settings-item-left"><div class="settings-icon icon-gold"><i class="fa-solid fa-credit-card"></i></div><div class="settings-text"><h4>Dados de Pagamento</h4><p>IBAN ou Multicaixa Express</p></div></div>
+        <i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="settings-item" onclick="openModal('modalAddress')">
+        <div class="settings-item-left"><div class="settings-icon icon-gold"><i class="fa-solid fa-location-dot"></i></div><div class="settings-text"><h4>Endereço de Entrega</h4><p>Onde recebes os teus produtos</p></div></div>
+        <i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+    </div>
+
+    <p class="settings-group-title">Suporte e Sobre</p>
+    <div class="settings-group">
+      <div class="settings-item" onclick="openModal('modalHelp')">
+        <div class="settings-item-left"><div class="settings-icon icon-blue"><i class="fa-solid fa-circle-question"></i></div><div class="settings-text"><h4>Centro de Ajuda</h4><p>Fala com a equipa de suporte</p></div></div>
+        <i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="settings-item" onclick="openModal('modalTerms')">
+        <div class="settings-item-left"><div class="settings-icon icon-blue"><i class="fa-solid fa-file-contract"></i></div><div class="settings-text"><h4>Termos e Políticas</h4><p>Regras e privacidade</p></div></div>
+        <i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="settings-item" onclick="clearCache()">
+        <div class="settings-item-left"><div class="settings-icon icon-blue"><i class="fa-solid fa-broom"></i></div><div class="settings-text"><h4>Limpar Cache</h4><p>Liberta espaço e melhora o desempenho</p></div></div>
+        <i class="fa-solid fa-chevron-right chevron"></i>
+      </div>
+      <div class="settings-item" style="cursor: default;">
+        <div class="settings-item-left"><div class="settings-icon icon-blue"><i class="fa-solid fa-circle-info"></i></div><div class="settings-text"><h4>Versão da App</h4><p>v1.4.0 (Premium)</p></div></div>
+      </div>
+    </div>
+
+    <p class="settings-group-title">Sessão e Conta</p>
+    <div class="settings-group">
+      <div class="settings-item" onclick="logout()">
+        <div class="settings-item-left"><div class="settings-icon icon-red"><i class="fa-solid fa-right-from-bracket"></i></div><div class="settings-text"><h4 style="color: var(--danger);">Terminar Sessão</h4></div></div>
+      </div>
+      <div class="settings-item" onclick="openModal('modalDeleteAccount')">
+        <div class="settings-item-left"><div class="settings-icon icon-red"><i class="fa-solid fa-trash"></i></div><div class="settings-text"><h4 style="color: var(--danger);">Apagar Conta</h4><p>Elimina todos os teus dados</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalPassword">
+    <div class="modal-content">
+      <div class="modal-header"><h3><i class="fa-solid fa-lock"></i> Nova Palavra-passe</h3><i class="fa-solid fa-xmark" onclick="closeModal('modalPassword')"></i></div>
+      <div class="input-group"><label>Palavra-passe Atual</label><input type="password" id="currentPassword" class="input-glass" placeholder="A tua senha atual"></div>
+      <div class="input-group">
+        <label>Nova Palavra-passe</label>
+        <input type="password" id="newPassword" class="input-glass" placeholder="Mínimo 6 caracteres" oninput="checkPasswordStrength(this.value)">
+        <div class="password-strength-container"><div class="strength-bar" id="bar1"></div><div class="strength-bar" id="bar2"></div><div class="strength-bar" id="bar3"></div></div>
+        <p class="strength-text" id="strengthText" style="color: var(--text-muted);">Insere uma senha</p>
+      </div>
+      <div class="modal-footer"><button class="btn-cancel" onclick="closeModal('modalPassword')">Cancelar</button><button class="btn-save" onclick="savePassword()" id="btnSavePassword">Guardar</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalFontSize"><div class="modal-content"><div class="modal-header"><h3><i class="fa-solid fa-text-height"></i> Tamanho da Fonte</h3><i class="fa-solid fa-xmark" onclick="closeModal('modalFontSize')"></i></div><div style="display: flex; flex-direction: column; gap: 10px;"><button class="btn-save" style="background: transparent; border: 1px solid var(--neon); color: white;" onclick="changeFontSize('small')">Pequeno</button><button class="btn-save" style="background: linear-gradient(90deg, var(--primary), var(--neon)); color: white;" onclick="changeFontSize('normal')">Normal (Padrão)</button><button class="btn-save" style="background: transparent; border: 1px solid var(--neon); color: white; font-size: 1.2rem;" onclick="changeFontSize('large')">Grande</button></div></div></div>
+
+  <div class="modal-overlay" id="modalHelp"><div class="modal-content"><div class="modal-header"><h3><i class="fa-solid fa-headset"></i> Suporte FLY</h3><i class="fa-solid fa-xmark" onclick="closeModal('modalHelp')"></i></div><div class="input-group"><label>Assunto</label><select id="ticketSubject" class="input-glass" style="width: 100%;"><option value="Problema com encomenda">Problema com encomenda</option><option value="Problema com conta">Problema com conta</option><option value="Denúncia de conteúdo">Denúncia de conteúdo</option><option value="Sugestão de melhoria">Sugestão de melhoria</option><option value="Outro">Outro</option></select></div><div class="input-group"><label>Mensagem</label><textarea id="ticketMessage" class="input-glass" rows="4" placeholder="Escreve aqui os detalhes..."></textarea></div><div class="modal-footer"><button class="btn-cancel" onclick="closeModal('modalHelp')">Cancelar</button><button class="btn-save" onclick="submitTicket()" id="btnSubmitTicket">Enviar</button></div></div></div>
+
+  <div class="modal-overlay" id="modalEmail"><div class="modal-content"><div class="modal-header"><h3><i class="fa-solid fa-envelope"></i> Novo E-mail</h3><i class="fa-solid fa-xmark" onclick="closeModal('modalEmail')"></i></div><div class="input-group"><label>Palavra-passe Atual</label><input type="password" id="currentPasswordEmail" class="input-glass" placeholder="Confirma a tua senha"></div><div class="input-group"><label>Novo E-mail</label><input type="email" id="newEmail" class="input-glass" placeholder="seu@novoemail.com"></div><div class="modal-footer"><button class="btn-cancel" onclick="closeModal('modalEmail')">Cancelar</button><button class="btn-save" onclick="saveEmail()" id="btnSaveEmail">Guardar</button></div></div></div>
+
+  <div class="modal-overlay" id="modalPayment"><div class="modal-content"><div class="modal-header"><h3><i class="fa-solid fa-credit-card"></i> Dados de Pagamento</h3><i class="fa-solid fa-xmark" onclick="closeModal('modalPayment')"></i></div><div class="input-group"><label>IBAN</label><input type="text" id="paymentIban" class="input-glass" placeholder="AO06 0000 0000 0000 0000 0"></div><div class="input-group"><label>Multicaixa Express (Nº Telemóvel)</label><input type="tel" id="paymentMulticaixa" class="input-glass" placeholder="9XX XXX XXX" maxlength="9"></div><div class="modal-footer"><button class="btn-cancel" onclick="closeModal('modalPayment')">Cancelar</button><button class="btn-save" onclick="savePaymentData()" id="btnSavePayment">Guardar</button></div></div></div>
+
+  <div class="modal-overlay" id="modalAddress"><div class="modal-content"><div class="modal-header"><h3><i class="fa-solid fa-location-dot"></i> Endereço</h3><i class="fa-solid fa-xmark" onclick="closeModal('modalAddress')"></i></div><div class="input-group"><label>Endereço Completo</label><textarea id="deliveryAddress" class="input-glass" rows="3" placeholder="Rua, Bairro, Nº da Casa..."></textarea></div><div class="modal-footer"><button class="btn-cancel" onclick="closeModal('modalAddress')">Cancelar</button><button class="btn-save" onclick="saveAddress()" id="btnSaveAddress">Guardar</button></div></div></div>
+
+  <div class="modal-overlay" id="modalDeleteAccount"><div class="modal-content"><div class="modal-header"><h3 style="color: var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i> Apagar Conta</h3><i class="fa-solid fa-xmark" onclick="closeModal('modalDeleteAccount')"></i></div><p style="font-size: 0.9rem; color: white; margin-bottom: 15px;">Tens a certeza? Esta ação é <strong>irreversível</strong>.</p><div class="input-group"><label style="color: var(--danger);">Escreve "APAGAR" para confirmar</label><input type="text" id="confirmDeleteText" class="input-glass" placeholder="APAGAR"></div><div class="modal-footer"><button class="btn-cancel" onclick="closeModal('modalDeleteAccount')">Cancelar</button><button class="btn-danger" onclick="executeDeleteAccount()" id="btnDeleteAccount">Apagar</button></div></div></div>
+
+  <div class="modal-overlay" id="modalTerms"><div class="modal-content"><div class="modal-header"><h3><i class="fa-solid fa-file-contract"></i> Termos e Políticas</h3><i class="fa-solid fa-xmark" onclick="closeModal('modalTerms')"></i></div><div class="terms-text"><strong>1. Termos de Serviço</strong><br>Ao utilizar a FLY, concordas em não publicar conteúdo ilegal.<br><br><strong>2. Política de Privacidade</strong><br>Os teus dados são usados exclusivamente para processar encomendas.<br><br><strong>3. FlyCoins e Duelos</strong><br>Qualquer manipulação resultará em banimento.</div><button class="btn-save" style="width: 100%;" onclick="closeModal('modalTerms')">Entendido</button></div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/pages/configuracoes.part2.js"></script>
+</body>
+</html>

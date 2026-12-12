@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#030712">
+  <title>FLY · Recuperar Conta</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/index.css">
+</head>
+<body class="page-auth">
+
+  <div class="offline-banner" id="offlineBanner" role="alert">
+    <i class="fa-solid fa-wifi"></i>
+    <span>Sem ligação à internet. Verifica a tua rede.</span>
+  </div>
+
+  <div class="bg-animated" aria-hidden="true">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="login-wrapper login-wrapper--compact">
+
+    <div class="glass-panel login-panel" id="authCard">
+      <div class="panel-border" aria-hidden="true"></div>
+      <div class="panel-inner">
+
+        <div class="panel-logo">
+          <img src="../assets/logo.png" alt="FLY" class="logo-img">
+        </div>
+
+        <h2 class="auth-title">Recuperar Conta</h2>
+        <p class="auth-subtitle">Insere o e-mail da tua conta. Vais receber um link mágico para redefinir a palavra-passe.</p>
+
+        <div class="recovery-timeline" aria-hidden="true">
+          <div class="tl-step active">
+            <span class="tl-dot"><i class="fa-solid fa-envelope"></i></span>
+            <span class="tl-label">E-mail</span>
+          </div>
+          <span class="tl-line"></span>
+          <div class="tl-step">
+            <span class="tl-dot"><i class="fa-solid fa-inbox"></i></span>
+            <span class="tl-label">Caixa</span>
+          </div>
+          <span class="tl-line"></span>
+          <div class="tl-step">
+            <span class="tl-dot"><i class="fa-solid fa-key"></i></span>
+            <span class="tl-label">Nova senha</span>
+          </div>
+        </div>
+
+        <form id="recoveryForm" novalidate>
+          <div class="input-group-floating">
+            <i class="fa-solid fa-envelope input-icon"></i>
+            <input type="email" id="recoveryEmail" placeholder=" " autocomplete="email" inputmode="email" spellcheck="false" required>
+            <label>E-mail da Conta</label>
+            <span class="input-line" aria-hidden="true"></span>
+          </div>
+          <span class="email-suggestion" id="recoveryEmailSuggest" aria-live="polite"></span>
+
+          <button type="submit" class="btn-primary-glow" id="btnRecover">
+            <span class="btn-text">Enviar Link <i class="fa-solid fa-paper-plane"></i></span>
+          </button>
+
+          <div class="countdown-wrap" id="countdownWrap" hidden>
+            <div class="countdown-circle">
+              <svg viewBox="0 0 36 36" aria-hidden="true">
+                <circle class="cd-bg" cx="18" cy="18" r="15.9"/>
+                <circle class="cd-fg" id="cdProgress" cx="18" cy="18" r="15.9" stroke-dasharray="100 100" stroke-dashoffset="0"/>
+              </svg>
+              <span class="cd-text" id="cdText">60</span>
+            </div>
+            <span class="countdown-label">Podes reenviar em <strong id="cdSecs">60s</strong></span>
+          </div>
+
+          <button type="button" class="btn-ghost" onclick="window.location.href='index.html'">
+            <i class="fa-solid fa-arrow-left"></i> Voltar ao Login
+          </button>
+
+          <div class="info-block">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Por segurança, o link expira em <strong>60 minutos</strong> e só pode ser usado uma vez.</span>
+          </div>
+        </form>
+
+        <div id="message" class="auth-message" role="status" aria-live="polite"></div>
+
+      </div>
+    </div>
+
+    <footer class="auth-footer">
+      <span>© 2026 FLY</span>
+      <span class="dot">·</span>
+      <a href="#">Termos</a>
+      <span class="dot">·</span>
+      <a href="#">Privacidade</a>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/pages/recuperar.part1.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FLY - Fly Duelo</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/duelos.css">
+</head>
+<body>
+
+  <!-- HEADER ARENA -->
+  <header class="arena-header">
+    <div class="header-top">
+      <i class="fa-solid fa-arrow-left" onclick="window.location.href='home.html'"></i>
+      <div class="header-title"><i class="fa-solid fa-trophy"></i> Fly Duelo</div>
+      <i class="fa-solid fa-magnifying-glass" onclick="toggleSearch()"></i>
+    </div>
+    
+    <div class="search-bar-duel" id="searchBarDuel">
+      <input type="text" id="searchDuelInput" class="search-input-duel" placeholder="Pesquisar batalha..." onkeyup="filterDuels()">
+    </div>
+
+    <div class="top-actions">
+      <a href="criar_duelo.html" class="btn-create-duel">
+        <i class="fa-solid fa-plus"></i> Criar Nova Batalha
+      </a>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('todos', this)"><i class="fa-solid fa-fire"></i> Em Alta</div>
+      <div class="tab" onclick="switchTab('ativos', this)"><i class="fa-solid fa-bolt"></i> A Decorrer</div>
+      <div class="tab" onclick="switchTab('terminados', this)"><i class="fa-solid fa-flag-checkered"></i> Terminados</div>
+      <div class="tab" onclick="switchTab('meus', this)"><i class="fa-solid fa-user"></i> Meus</div>
+    </div>
+  </header>
+
+  <div class="feed" id="duelosFeed">
+    <div class="skeleton-post"></div>
+    <div class="skeleton-post"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/pages/duelos.part1.js"></script>
+</body>
+</html>

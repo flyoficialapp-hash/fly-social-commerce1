@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FLY - Chat</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/chat.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-left">
+      <img id="myHeaderAvatar" src="../assets/default-avatar.png" class="my-avatar" onclick="window.location.href='perfil.html'">
+      <div class="search-input-container">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Pesquisar mensagens, amigos..." onkeyup="searchChats(this.value)">
+      </div>
+    </div>
+    <div class="header-right">
+      <i class="fa-solid fa-arrow-left" onclick="window.location.href='explorar.html'"></i>
+    </div>
+  </header>
+
+  <div class="active-friends-section" id="activeFriendsSection">
+    <div class="section-header">
+      <div class="section-title"><div class="dot"></div> Amigos Ativos</div>
+      <div class="section-link" onclick="window.location.href='lista_usuarios.html?type=amigos'">Todos ></div>
+    </div>
+    <div class="active-friends-list" id="activeFriendsList"></div>
+  </div>
+
+  <div class="chat-tabs-container">
+    <div class="chat-tabs">
+      <div class="chat-tab active" id="tab-todos" onclick="switchTab('todos')">Todos</div>
+      <div class="chat-tab" id="tab-clientes" onclick="window.location.href='lista_usuarios.html?type=clientes'">Clientes</div>
+      <div class="chat-tab" id="tab-vendedores" onclick="window.location.href='lista_usuarios.html?type=vendedores'">Vendedores</div>
+      <div class="chat-tab" id="tab-amigos" onclick="window.location.href='lista_usuarios.html?type=amigos'">Amigos</div>
+      <div class="chat-tab" id="tab-seguidores" onclick="window.location.href='lista_usuarios.html?type=seguidores'">Seguidores</div>
+    </div>
+  </div>
+
+  <div class="chat-list" id="chatList">
+    <div class="skeleton-chat-item">
+      <div class="skeleton-chat-avatar"></div>
+      <div class="skeleton-chat-info"><div class="skeleton-chat-name"></div><div class="skeleton-chat-msg"></div></div>
+    </div>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-gear"></i>
+      <h2>Definições</h2>
+    </div>
+    <div class="sidebar-menu">
+      <a href="configuracoes.html" class="sidebar-item"><i class="fa-solid fa-sliders"></i> <span>Definições Gerais</span></a>
+      <a href="notificacoes.html" class="sidebar-item"><i class="fa-solid fa-envelope"></i> <span>Mensagens</span></a>
+      <a href="notificacoes.html" class="sidebar-item"><i class="fa-solid fa-user-group"></i> <span>Pedidos de Amizade</span> <span class="badge" id="sidebarFriendRequests" style="display:none;">0</span></a>
+      <a href="lista_usuarios.html?type=bloqueados" class="sidebar-item"><i class="fa-solid fa-ban"></i> <span>Bloqueados</span></a>
+      <a href="lista_usuarios.html?type=amigos" class="sidebar-item"><i class="fa-solid fa-users"></i> <span>Amigos</span></a>
+      <a href="lista_usuarios.html?type=seguidores" class="sidebar-item"><i class="fa-solid fa-star"></i> <span>Seguidores</span></a>
+      <a href="lista_usuarios.html?type=a_seguir" class="sidebar-item"><i class="fa-solid fa-user-plus"></i> <span>A Seguir</span></a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/pages/chat.part1.js"></script>
+</body>
+</html>

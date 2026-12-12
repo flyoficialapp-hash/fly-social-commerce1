@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLY - Perfil</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/perfil.css">
+</head>
+<body>
+  <header class="header">
+    <i class="fa-solid fa-arrow-left" onclick="window.history.back()" style="font-size: 1.5rem; cursor: pointer;"></i>
+    <div class="header-logo"><img src="../assets/logo.png" alt="FLY" style="height: 30px;"> Perfil</div>
+    <div class="header-icons" id="headerSettings"></div>
+  </header>
+
+  <div class="skeleton-header-overlay" id="profileSkeleton" style="display: flex;">
+    <div class="skeleton-header-cover skeleton-shimmer"></div>
+    <div class="skeleton-header-avatar skeleton-shimmer"></div>
+    <div class="skeleton-header-text skeleton-shimmer"></div>
+    <div class="skeleton-header-text skeleton-shimmer" style="width: 100px; height: 15px; margin-top: 10px;"></div>
+  </div>
+
+  <div id="profileContent" style="display: none;">
+    <div class="profile-cover">
+      <img id="coverImage" src="https://via.placeholder.com/800x300/0a1f44/00ccff?text=Capa+FLY" alt="Capa" onerror="this.src='https://via.placeholder.com/800x300/0a1f44/00ccff?text=Capa+FLY'">
+      <div class="cover-overlay"></div>
+    </div>
+
+    <div class="profile-header" id="profileHeader">
+      <div class="profile-avatar-container">
+        <div class="profile-avatar" id="avatarRing">
+          <img src="" alt="Avatar" id="userAvatar" onerror="this.src='../assets/default-avatar.png'">
+        </div>
+        <div class="edit-avatar-btn" id="editAvatarBtn" onclick="window.location.href='editar_perfil.html'" style="display: none;"><i class="fa-solid fa-pen"></i></div>
+      </div>
+      
+      <div class="profile-name" id="userNameContainer" onclick="copyUsername()">
+        <span id="userName">A carregar...</span> <span id="badgesContainer"></span>
+        <i class="fa-regular fa-copy" style="font-size: 0.9rem; color: var(--text-muted);"></i>
+      </div>
+      
+      <div class="member-since" id="memberSince" style="display: none;"><i class="fa-regular fa-calendar"></i> Membro FLY desde <span id="memberDate"></span></div>
+
+      <div class="profile-progress-container" id="profileProgressBox" style="display: none;">
+        <div class="progress-text-row">
+          <span>Força do Perfil</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
+        </div>
+        <div class="progress-tip" id="progressTip">Adiciona uma foto de perfil.</div>
+      </div>
+
+      <div class="achievements-row" id="achievementsRow" style="display: none;"></div>
+      <div class="mutual-connections" id="mutualConnections" style="display: none;" onclick="window.location.href='lista_usuarios.html?type=seguidores&id=' + profileUser"></div>
+      <div class="profile-email" id="userEmail">...</div>
+      <div class="profile-bio" id="userBio">Sem biografia.</div>
+      <div class="profile-lang" id="userLangDisplay"><i class="fa-solid fa-globe"></i> Idioma: Português</div>
+      <div class="social-links" id="socialLinks"></div>
+      
+      <div class="social-actions" id="socialActions" style="display: none;">
+        <button class="btn-social btn-follow" id="btnFollow" onclick="toggleFollow()"><i class="fa-solid fa-user-plus"></i> Seguir</button>
+        <button class="btn-social btn-friend" id="btnFriend" onclick="sendFriendRequest()"><i class="fa-solid fa-user-group"></i> Adicionar</button>
+        <button class="btn-social btn-message" id="btnMessage" onclick="goToChat()"><i class="fa-solid fa-comment"></i></button>
+      </div>
+
+      <div class="action-buttons" id="ownerActions" style="display: none;">
+        <button class="btn-action-mini" onclick="window.location.href='favoritos.html'"><i class="fa-solid fa-bookmark"></i> Guardados</button>
+        <button class="btn-action-mini gold" onclick="window.location.href='compras.html'"><i class="fa-solid fa-bag-shopping"></i> Compras</button>
+      </div>
+    </div>
+
+    <div class="premium-banner" id="premiumBanner" onclick="window.location.href='premium.html'" style="display: none;">
+      <div><h4>Seja Premium! 👑</h4><p>Mais visibilidade, mais vendas, mais vantagens.</p></div>
+      <i class="fa-solid fa-chevron-right"></i>
+    </div>
+
+    <div class="stats-container">
+      <div class="stat-box"><div class="stat-value" id="countProducts">0</div><div class="stat-label">Anúncios</div></div>
+      <div class="stat-box" onclick="window.location.href='lista_usuarios.html?type=seguidores&id=' + profileUser"><div class="stat-value" id="countFollowers">0</div><div class="stat-label">Seguidores</div></div>
+      <div class="stat-box" onclick="window.location.href='lista_usuarios.html?type=amigos&id=' + profileUser"><div class="stat-value" id="countFriends">0</div><div class="stat-label">Amigos</div></div>
+      <div class="stat-box" id="viewsStatBox" style="display: none;">
+        <div class="stat-value views" id="countViews">0</div>
+        <div class="stat-label">Visualizações</div>
+      </div>
+      <div class="stat-box"><div class="stat-value" id="avgRating">0.0</div><div class="stat-label">Avaliação</div></div>
+    </div>
+
+    <div class="locked-state" id="lockedState">
+      <i class="fa-solid fa-lock"></i>
+      <h3>Esta conta é privada</h3>
+      <p>Segue esta conta para veres as suas publicações e anúncios.</p>
+    </div>
+
+    <div class="profile-tabs-wrapper" id="profileTabsWrapper">
+      <div class="profile-tabs" id="profileTabs">
+        <div class="profile-tab active" id="tab-anuncios" onclick="switchProfileTab('anuncios')">Anúncios</div>
+        <div class="profile-tab" id="tab-publicacoes" onclick="switchProfileTab('publicacoes')">Publicações</div>
+        <div class="profile-tab" id="tab-duelos" onclick="switchProfileTab('duelos')">Duelos</div>
+        <div class="profile-tab" id="tab-gostos" onclick="switchProfileTab('gostos')" style="display: none;">Gostos</div>
+        <div class="profile-tab" id="tab-saves" onclick="switchProfileTab('saves')" style="display: none;">Guardados</div>
+      </div>
+      <button class="btn-toggle-view" id="btnToggleView" onclick="toggleViewMode()" style="display: none;" title="Alternar visualização"><i class="fa-solid fa-border-all"></i></button>
+    </div>
+
+    <div id="anunciosSection">
+      <div class="my-products-grid" id="myProducts"></div>
+    </div>
+
+    <div id="publicacoesSection" style="display: none;">
+      <div class="my-posts-grid" id="myPosts"></div>
+      <button class="btn-load-more" id="btnLoadMorePosts" onclick="loadPosts(true)" style="display: none;">Carregar mais publicações</button>
+    </div>
+
+    <div id="duelosSection" style="display: none;">
+      <div class="my-duels-grid" id="myDuels"></div>
+      <button class="btn-load-more" id="btnLoadMoreDuels" onclick="loadProfileDuels(true)" style="display: none;">Carregar mais duelos</button>
+    </div>
+
+    <div id="gostosSection" style="display: none;">
+      <div class="my-posts-grid" id="myLikes"></div>
+    </div>
+
+    <div id="savesSection" style="display: none;">
+      <div class="my-posts-grid" id="mySaves"></div>
+    </div>
+    
+    <button class="btn-logout" id="btnLogout" onclick="logout()" style="display: none;"><i class="fa-solid fa-right-from-bracket"></i> Terminar Sessão</button>
+  </div>
+
+  <div class="qr-modal" id="qrCodeModal">
+    <div class="qr-box">
+      <h3 style="margin-bottom: 15px; color: var(--neon);"><i class="fa-solid fa-qrcode"></i> O Teu QR Code</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">Mostra este código para as pessoas te encontrarem rapidamente.</p>
+      <img id="qrCodeImage" src="" style="width: 200px; height: 200px; border-radius: 15px; border: 3px solid var(--neon); background: white; padding: 10px; margin-bottom: 20px;">
+      <button class="btn-save-edit" style="width: 100%;" onclick="closeModal('qrCodeModal')">Fechar</button>
+    </div>
+  </div>
+
+  <div class="options-modal" id="profileOptionsModal">
+    <div class="options-box">
+      <h3 style="margin-bottom: 20px;">Opções do Perfil</h3>
+      <div class="options-btn-list">
+        <button class="options-btn" onclick="denunciarPerfil()"><i class="fa-solid fa-flag"></i> Denunciar Perfil</button>
+        <button class="options-btn danger" onclick="bloquearPerfil()"><i class="fa-solid fa-ban"></i> Bloquear Utilizador</button>
+        <button class="options-btn" onclick="closeModal('profileOptionsModal')" style="justify-content: center; margin-top: 10px; border: none;">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confirm-modal" id="deletePostConfirmModal">
+    <div class="confirm-box">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <h3>Apagar Publicação?</h3>
+      <p>Tens a certeza que queres apagar esta publicação? Esta ação é irreversível.</p>
+      <div class="confirm-actions">
+        <button class="btn-cancel-confirm" onclick="closeModal('deletePostConfirmModal')">Cancelar</button>
+        <button class="btn-confirm-delete" onclick="executeDeletePost()">Sim, Apagar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="edit-modal" id="editPostModal">
+    <div class="edit-box">
+      <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-pen" style="color: var(--neon);"></i> Editar Publicação</h3>
+      <textarea id="editPostText" class="input-glass" rows="4" style="width: 100%; margin-bottom: 15px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: white; border-radius: 10px; padding: 10px; outline: none;"></textarea>
+      <div class="confirm-actions">
+        <button class="btn-cancel-confirm" onclick="closeModal('editPostModal')">Cancelar</button>
+        <button class="btn-save-edit" onclick="savePostEdit()" id="btnSavePostEdit">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/pages/perfil.part1.js"></script>
+</body>
+</html>

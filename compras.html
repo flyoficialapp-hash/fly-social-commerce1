@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLY - Minhas Compras</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="../css/pages/compras.css">
+</head>
+<body>
+  <header class="header">
+    <i class="fa-solid fa-arrow-left" onclick="window.location.href='perfil.html'" style="font-size: 1.5rem; cursor: pointer;"></i>
+    <div class="header-title"><img src="../assets/logo.png" alt="FLY"> Minhas Compras</div>
+    <div style="width: 24px;"></div>
+  </header>
+
+  <div class="search-bar-container">
+    <div class="search-input-wrapper">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="searchOrdersInput" placeholder="Pesquisar por produto ou vendedor..." oninput="filterAndRenderOrders()">
+    </div>
+  </div>
+
+  <div class="filter-tabs">
+    <div class="filter-tab active" id="filter-todos" onclick="setFilter('todos')">Todos</div>
+    <div class="filter-tab" id="filter-pendente" onclick="setFilter('pendente')">Pendentes</div>
+    <div class="filter-tab" id="filter-enviado" onclick="setFilter('enviado')">Enviados</div>
+    <div class="filter-tab" id="filter-concluido" onclick="setFilter('concluido')">Concluídos</div>
+    <div class="filter-tab" id="filter-cancelado" onclick="setFilter('cancelado')">Cancelados</div>
+  </div>
+
+  <div class="orders-list" id="ordersList"></div>
+
+  <!-- MODAL DE RECIBO/DETALHES -->
+  <div class="receipt-modal" id="receiptModal">
+    <div class="receipt-box" id="receiptBox">
+      <div class="receipt-header">
+        <h3><i class="fa-solid fa-file-invoice"></i> Recibo do Pedido</h3>
+        <p id="receiptOrderId">#ID</p>
+      </div>
+      
+      <div class="receipt-row"><span>Data do Pedido:</span> <span id="receiptDate">--/--/----</span></div>
+      <div class="receipt-row"><span>Produto:</span> <span id="receiptProduct">---</span></div>
+      <div class="receipt-row"><span>Vendedor:</span> <span id="receiptSeller">---</span></div>
+      <div class="receipt-row"><span>Método de Pagamento:</span> <span id="receiptMethod">---</span></div>
+      <div class="receipt-row" style="flex-direction: column; align-items: flex-start; gap: 5px; margin-top: 15px;">
+        <span>Morada de Entrega:</span> 
+        <span id="receiptAddress" style="color: #ccc; font-weight: normal; font-size: 0.85rem; text-align: left;">---</span>
+      </div>
+
+      <div class="receipt-total">
+        <span>Total Pago:</span>
+        <span id="receiptTotal">0 Kz</span>
+      </div>
+
+      <button class="btn-print" onclick="downloadReceiptPDF(this)" id="btnDownloadPDF"><i class="fa-solid fa-download"></i> Descarregar Recibo (PDF)</button>
+      <button class="btn-help" onclick="reportOrderIssue()" id="btnReportIssue"><i class="fa-solid fa-circle-exclamation"></i> Tenho um problema com este pedido</button>
+      <button class="btn-action btn-chat" style="margin-top: 10px;" onclick="closeReceiptModal()">Fechar Recibo</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO DE CANCELAMENTO -->
+  <div class="confirm-modal" id="cancelConfirmModal">
+    <div class="confirm-box">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <h3>Cancelar Pedido?</h3>
+      <p>Tens a certeza que queres cancelar este pedido? O produto voltará automaticamente para o stock do vendedor.</p>
+      <div class="confirm-actions">
+        <button class="btn-cancel-confirm" onclick="closeCancelModal()">Voltar</button>
+        <button class="btn-confirm-delete" onclick="executeCancelOrder()" id="btnConfirmCancel">Sim, Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE AVALIAÇÃO -->
+  <div class="modal-overlay" id="reviewModal">
+    <div class="modal-content">
+      <h3>Avaliar Vendedor</h3>
+      <p>Como foi a tua experiência com esta compra?</p>
+      <div class="stars-container" id="starsContainer">
+        <i class="fa-solid fa-star" onclick="setRating(1)"></i>
+        <i class="fa-solid fa-star" onclick="setRating(2)"></i>
+        <i class="fa-solid fa-star" onclick="setRating(3)"></i>
+        <i class="fa-solid fa-star" onclick="setRating(4)"></i>
+        <i class="fa-solid fa-star" onclick="setRating(5)"></i>
+      </div>
+      <div class="input-group" style="text-align: left;">
+        <label>Comentário (Opcional)</label>
+        <textarea id="reviewComment" class="input-glass" rows="2" placeholder="Escreve um comentário..." style="background:rgba(0,0,0,0.4); border:1px solid var(--glass-border); color:white; padding:10px; border-radius:10px; width:100%; outline:none;"></textarea>
+      </div>
+      <div class="modal-footer" style="margin-top:20px;">
+        <button class="btn-cancel" onclick="closeReviewModal()">Cancelar</button>
+        <button class="btn-submit" onclick="submitReview()" id="btnSubmitReview">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/pages/compras.part1.js"></script>
+</body>
+</html>

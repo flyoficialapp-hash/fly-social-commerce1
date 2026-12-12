@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FLY - Votar no Duelo</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/duelo.css">
+</head>
+<body>
+
+  <header class="header">
+    <i class="fa-solid fa-arrow-left" onclick="window.location.href='duelos.html'"></i>
+    <div class="header-title">Fly Duelo</div>
+    <i class="fa-solid fa-flag" style="color: var(--danger);" onclick="openReportModal()"></i>
+  </header>
+
+  <div class="duel-container" id="mainContainer">
+    <p style="text-align: center; color: var(--text-muted); margin-top: 50px;">A carregar duelo...</p>
+  </div>
+
+  <!-- MODAL DE JUSTIFICATIVA -->
+  <div class="modal-overlay" id="justificationModal">
+    <div class="modal-content">
+      <h3><i class="fa-solid fa-pen-nib"></i> Justifica o teu Voto</h3>
+      <p>Este duelo exige uma justificativa. Porque escolheste esta opção?</p>
+      <textarea id="justificationText" rows="3" placeholder="Escreve aqui a tua razão..."></textarea>
+      <button onclick="confirmVoteWithJustification()" id="btnConfirmJustification">Enviar Voto</button>
+      <button class="btn-cancel" onclick="document.getElementById('justificationModal').style.display='none'">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE DENÚNCIA -->
+  <div class="modal-overlay" id="reportModal">
+    <div class="modal-content">
+      <h3><i class="fa-solid fa-triangle-exclamation" style="color:var(--danger);"></i> Denunciar Duelo</h3>
+      <p>Porque estás a denunciar este duelo?</p>
+      <textarea id="reportReason" rows="3" placeholder="Ex: Conteúdo ofensivo, spam, etc..."></textarea>
+      <button class="btn-report" onclick="submitReport()">Enviar Denúncia</button>
+      <button class="btn-cancel" onclick="document.getElementById('reportModal').style.display='none'">Cancelar</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/calls.js"></script>
+  <script src="../js/pages/duelo.part1.js"></script>
+</body>
+</html>

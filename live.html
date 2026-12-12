@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FLY - Live</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <style>
+    body { background: #000; height: 100vh; margin: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; font-family: 'Inter', sans-serif; }
+    #localVideo { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; z-index: 1; display: none; }
+    #remoteVideo { width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0; z-index: 1; background: #000; }
+    .live-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; box-sizing: border-box; background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 20%, transparent 80%, rgba(0,0,0,0.8) 100%); pointer-events: none; }
+    .live-header { display: flex; justify-content: space-between; align-items: center; pointer-events: auto; }
+    .host-info { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.5); padding: 5px 15px 5px 5px; border-radius: 30px; border: 1px solid var(--neon); backdrop-filter: blur(5px); }
+    .host-info img { width: 35px; height: 35px; border-radius: 50%; }
+    .host-info span { color: white; font-weight: bold; font-size: 0.9rem; }
+    .live-badge { background: var(--danger); color: white; padding: 4px 10px; border-radius: 5px; font-weight: bold; font-size: 0.8rem; display: flex; align-items: center; gap: 5px; animation: pulse 2s infinite; }
+    .controls { display: flex; justify-content: center; gap: 20px; pointer-events: auto; padding-bottom: 20px; }
+    .btn-ctrl { width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; color: white; border: none; cursor: pointer; }
+    .btn-end { background: var(--danger); box-shadow: 0 0 20px rgba(255, 51, 102, 0.5); }
+    .btn-cam { background: rgba(255,255,255,0.2); backdrop-filter: blur(5px); }
+    .comments-box { position: absolute; bottom: 100px; left: 15px; width: 70%; height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .comment-bubble { background: rgba(0,0,0,0.6); color: white; padding: 8px 12px; border-radius: 15px; font-size: 0.85rem; width: fit-content; backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.1); }
+    .comment-bubble strong { color: var(--neon); }
+    .viewer-input-area { position: absolute; bottom: 20px; left: 20px; right: 20px; display: flex; gap: 10px; z-index: 20; pointer-events: auto; }
+    .viewer-input-area input { flex: 1; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); border-radius: 30px; padding: 12px 20px; color: white; outline: none; backdrop-filter: blur(5px); }
+    .viewer-input-area button { background: var(--primary); border: none; width: 45px; height: 45px; border-radius: 50%; color: white; cursor: pointer; }
+    #waitingScreen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #030712; z-index: 100; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; }
+    .loader { width: 50px; height: 50px; border: 5px solid rgba(0, 204, 255, 0.2); border-top-color: var(--neon); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+  </style>
+</head>
+<body>
+  <div id="waitingScreen"><div class="loader"></div><p id="waitingText">A preparar a transmissão...</p></div>
+  <video id="localVideo" autoplay muted playsinline></video>
+  <video id="remoteVideo" autoplay playsinline></video>
+
+  <div class="live-overlay">
+    <div class="live-header">
+      <div class="host-info"><img id="hostAvatar" src="../assets/default-avatar.png"><span id="hostName">A carregar...</span></div>
+      <div class="live-badge"><i class="fa-solid fa-circle"></i> LIVE</div>
+      <button class="btn-ctrl btn-cam" id="btnClose" onclick="endLive()" style="pointer-events:auto; width:45px; height:45px;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="comments-box" id="commentsBox"></div>
+    <div class="controls" id="hostControls" style="display: none;">
+      <button class="btn-ctrl btn-cam" onclick="switchCamera()"><i class="fa-solid fa-camera-rotate"></i></button>
+      <button class="btn-ctrl btn-end" onclick="endLive()"><i class="fa-solid fa-phone-slash"></i></button>
+    </div>
+    <div class="viewer-input-area" id="viewerControls" style="display: none;">
+      <input type="text" id="liveCommentInput" placeholder="Comenta na live..." onkeypress="handleComment(event)">
+      <button onclick="sendComment()"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/pages/live.part1.js"></script>
+</body>
+</html>
