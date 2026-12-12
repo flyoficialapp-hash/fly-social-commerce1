@@ -1,5 +1,5 @@
 /* =========================================
-   FLY - HOME PREMIUM (v6.8 - FOLLOW BUTTON)
+   FLY - HOME PREMIUM (v6.7 - FINAL)
    ========================================= */
 
 :root {
@@ -61,42 +61,10 @@ html, body { margin: 0; padding: 0; height: 100dvh; overflow: hidden; background
 .action-group span { font-size: 0.75rem; color: white; font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
 .action-group:active { transform: scale(0.9); }
 
-/* ✅ NOVO BOTÃO DE SEGUIR (TOPO DA LISTA) */
-.follow-btn-group { 
-  position: relative; 
-  width: 42px; 
-  height: 42px; 
-  border-radius: 50%; 
-  border: 2px solid white; 
-  background: #000; 
-  margin-bottom: 5px; 
-  transition: opacity 0.3s, transform 0.3s;
-}
-.follow-btn-group img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.follow-btn-group .plus-icon { 
-  position: absolute; 
-  bottom: -6px; 
-  left: 50%; 
-  transform: translateX(-50%); 
-  background: #ff0000; /* Vermelho por padrão */
-  color: white; 
-  width: 18px; 
-  height: 18px; 
-  border-radius: 50%; 
-  display: flex; 
-  justify-content: center; 
-  align-items: center; 
-  font-size: 0.65rem; 
-  font-weight: bold; 
-  border: 2px solid #000; 
-  box-shadow: 0 2px 5px rgba(0,0,0,0.5);
-}
-/* ✅ PONTO 3: PREMIUM */
-.follow-btn-group.premium-follow .plus-icon { background: #ffd700; color: #000; }
-/* ✅ PONTO 2: PRIVADO (CADEADO) */
-.follow-btn-group.private-follow .plus-icon { background: #8892b0; font-size: 0.6rem; }
-/* ✅ PONTO 1: DESAPARECER */
-.follow-btn-group.fade-out { opacity: 0; transform: scale(0.5); pointer-events: none; }
+/* AVATAR DE SEGUIR */
+.follow-avatar-btn { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 2px solid white; background: #000; margin-top: 5px; display: flex; justify-content: center; align-items: center; }
+.follow-avatar-btn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.follow-avatar-btn .plus-icon { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: #ff0000; color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 0.6rem; border: 2px solid #000; }
 
 /* SELETOR DE EMOJIS */
 .reaction-picker { position: fixed; display: none; flex-direction: row; align-items: center; justify-content: center; gap: 8px; background: rgba(15, 25, 45, 0.95); border: 1px solid var(--glass-border); border-radius: 30px; padding: 8px 12px; z-index: 10000; box-shadow: 0 10px 25px rgba(0,0,0,0.5); white-space: nowrap; width: max-content; max-width: 90vw; }
@@ -136,16 +104,16 @@ html, body { margin: 0; padding: 0; height: 100dvh; overflow: hidden; background
 .comment-input-area input { flex: 1; background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border); border-radius: 20px; padding: 10px 15px; color: white; outline: none; font-size: 16px; }
 .comment-input-area button { background: var(--primary); border: none; border-radius: 50%; width: 40px; height: 40px; color: white; cursor: pointer; }
 
-/* BOTTOM NAV (3 BOTÕES) */
+/* BOTTOM NAV (3 BOTÕES, CRIAR NO CENTRO) */
 .bottom-nav-new { position: fixed; bottom: 0; left: 0; right: 0; height: 65px; background: #000; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; align-items: center; z-index: 1000; padding-bottom: env(safe-area-inset-bottom); }
-.nav-item-new { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); text-decoration: none; font-size: 0.65rem; gap: 4px; transition: 0.3s; padding: 5px 10px; width: 33%; }
+.nav-item-new { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); text-decoration: none; font-size: 0.65rem; gap: 4px; transition: 0.3s; padding: 5px 10px; width: 33%; } /* Largura igual para os 3 */
 .nav-item-new.active { color: white; font-weight: bold; }
 .nav-item-new i { font-size: 1.4rem; }
 .create-btn-wrapper { position: relative; top: -15px; cursor: pointer; display: flex; justify-content: center; }
 .create-btn { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #ffd700, #ffb300); display: flex; justify-content: center; align-items: center; color: #000; font-size: 1.4rem; box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); border: 3px solid #000; }
 .create-btn-wrapper span { color: white; font-weight: bold; margin-top: 5px; }
 
-/* DUELOS E OUTROS MANTIDOS */
+/* DUELOS E OUTROS */
 .feed-duel-card { height: 100dvh; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; background: linear-gradient(180deg, #0a0a1e, #030712); }
 .duel-inner { width: 100%; max-width: 500px; background: linear-gradient(180deg, rgba(30, 20, 50, 0.9), rgba(10, 15, 30, 0.95)); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 24px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
 .feed-duel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
@@ -164,6 +132,7 @@ html, body { margin: 0; padding: 0; height: 100dvh; overflow: hidden; background
 .feed-duel-stats i { color: #a855f7; }
 .feed-duel-btn { padding: 12px 25px; border-radius: 25px; background: linear-gradient(90deg, #7e22ce, #a855f7); color: white; font-weight: 900; border: none; cursor: pointer; font-size: 0.9rem; box-shadow: 0 0 15px rgba(168, 85, 247, 0.4); }
 
+/* MODAIS E OUTROS */
 .skeleton-post { height: 100dvh; width: 100%; scroll-snap-align: start; background: #0a0f1e; position: relative; overflow: hidden; }
 .skeleton-post::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent); animation: shimmer 1.5s infinite; }
 @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
