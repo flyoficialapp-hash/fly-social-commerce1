@@ -1,4 +1,4 @@
-body { background: var(--bg-color); background-image: var(--bg-gradient); min-height: 100vh; }
+body { background: var(--bg-color); background-image: var(--bg-gradient); min-height: 100vh; font-family: 'Inter', sans-serif; }
     .header { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: rgba(3, 7, 18, 0.95); backdrop-filter: blur(10px); z-index: 100; border-bottom: 1px solid var(--glass-border); }
     .header i { color: white; font-size: 1.5rem; cursor: pointer; }
     .header-title { color: white; font-size: 1.2rem; font-weight: bold; }

@@ -1,5 +1,5 @@
 /* =========================================
-   FLY - HOME PREMIUM (v6.8 - FINAL CORRIGIDO)
+   FLY - HOME PREMIUM (v27 - FLY PULSE + TABS)
    ========================================= */
 
 :root {
@@ -17,7 +17,9 @@
 * { -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; padding: 0; height: 100dvh; overflow: hidden; background: #000; font-family: 'Inter', sans-serif; }
 
-/* TOP BAR SHORTS */
+/* ═══════════════════════════════════════════════
+   TOP BAR SHORTS
+   ═══════════════════════════════════════════════ */
 .shorts-top-bar {
   position: fixed; top: 0; left: 0; width: 100%;
   padding: 15px 20px;
@@ -31,7 +33,54 @@ html, body { margin: 0; padding: 0; height: 100dvh; overflow: hidden; background
 .shorts-top-bar .top-right { display: flex; align-items: center; gap: 20px; }
 .shorts-top-bar .top-right i { color: white; font-size: 1.2rem; cursor: pointer; }
 
-/* FEED TIKTOK */
+/* ═══════════════════════════════════════════════
+   TABS DO FEED (Para Ti / Seguindo)
+   ═══════════════════════════════════════════════ */
+.feed-tabs-container {
+  position: fixed;
+  top: 55px;
+  left: 0;
+  right: 0;
+  z-index: 1400;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 15px;
+  pointer-events: none;
+}
+
+.feed-tab {
+  background: rgba(3, 7, 18, 0.85);
+  border: 1px solid rgba(0, 204, 255, 0.2);
+  color: var(--text-muted);
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  backdrop-filter: blur(10px);
+  transition: 0.25s ease;
+  pointer-events: auto;
+}
+
+.feed-tab:active { transform: scale(0.95); }
+
+.feed-tab.active {
+  background: linear-gradient(135deg, var(--primary), var(--neon));
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 0 15px rgba(0, 204, 255, 0.5);
+}
+
+.feed-tab:not(.active):hover { border-color: var(--neon); color: white; }
+.feed-tab i { font-size: 0.8rem; }
+
+/* ═══════════════════════════════════════════════
+   FEED TIKTOK
+   ═══════════════════════════════════════════════ */
 .feed-tiktok { height: 100dvh; width: 100vw; overflow-y: scroll; overflow-x: hidden; scroll-snap-type: y mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .feed-tiktok::-webkit-scrollbar { display: none; }
 
@@ -41,7 +90,7 @@ html, body { margin: 0; padding: 0; height: 100dvh; overflow: hidden; background
 .post-media-container { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: hidden; z-index: 1; }
 .post-media, .post-media-container video, .post-media-container img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* OVERLAY DE CONTEÚDO (RODAPÉ) */
+/* OVERLAY DE CONTEÚDO */
 .post-overlay-content { position: absolute; bottom: 0; left: 0; width: 100%; padding: 20px 20px 100px 20px; background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%); z-index: 10; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-end; box-sizing: border-box; }
 
 /* INFO DO CRIADOR */
@@ -54,17 +103,48 @@ html, body { margin: 0; padding: 0; height: 100dvh; overflow: hidden; background
 .read-more-btn { color: white; font-weight: bold; cursor: pointer; margin-left: 5px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
 
 /* BOTÕES LATERAIS DIREITOS */
-.post-actions-floating { position: absolute; right: 12px; bottom: 110px; display: flex; flex-direction: column; gap: 18px; pointer-events: auto; align-items: center; z-index: 20; }
+.post-actions-floating { position: absolute; right: 12px; bottom: 110px; display: flex; flex-direction: column; gap: 20px; pointer-events: auto; align-items: center; z-index: 20; }
 .action-group { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
 .action-group i { font-size: 1.8rem; color: white; text-shadow: 0 2px 5px rgba(0,0,0,0.5); transition: 0.2s; width: 32px; text-align: center; }
 .action-group i.saved { color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
 .action-group span { font-size: 0.75rem; color: white; font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
 .action-group:active { transform: scale(0.9); }
 
-/* AVATAR DE SEGUIR */
-.follow-avatar-btn { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 2px solid white; background: #000; margin-top: 5px; display: flex; justify-content: center; align-items: center; }
+/* BOTÃO DE SEGUIR */
+.follow-avatar-btn { 
+  position: relative; 
+  width: 46px; 
+  height: 46px; 
+  border-radius: 50%; 
+  border: 2px solid var(--neon); 
+  background: #000; 
+  margin-bottom: 5px; 
+  display: flex; 
+  justify-content: center; 
+  align-items: center;
+  box-shadow: 0 0 12px rgba(0, 204, 255, 0.5);
+  transition: 0.3s ease;
+  pointer-events: auto;
+}
+.follow-avatar-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(0, 204, 255, 0.8); }
 .follow-avatar-btn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.follow-avatar-btn .plus-icon { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: #ff0000; color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 0.6rem; border: 2px solid #000; }
+.follow-avatar-btn .plus-icon { 
+  position: absolute; 
+  bottom: -6px; 
+  left: 50%; 
+  transform: translateX(-50%); 
+  background: var(--danger); 
+  color: white; 
+  width: 20px; 
+  height: 20px; 
+  border-radius: 50%; 
+  display: flex; 
+  justify-content: center; 
+  align-items: center; 
+  font-size: 0.7rem; 
+  border: 2px solid #000; 
+  box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+}
 
 /* SELETOR DE EMOJIS */
 .reaction-picker { position: fixed; display: none; flex-direction: row; align-items: center; justify-content: center; gap: 8px; background: rgba(15, 25, 45, 0.95); border: 1px solid var(--glass-border); border-radius: 30px; padding: 8px 12px; z-index: 10000; box-shadow: 0 10px 25px rgba(0,0,0,0.5); white-space: nowrap; width: max-content; max-width: 90vw; }
@@ -104,7 +184,7 @@ html, body { margin: 0; padding: 0; height: 100dvh; overflow: hidden; background
 .comment-input-area input { flex: 1; background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border); border-radius: 20px; padding: 10px 15px; color: white; outline: none; font-size: 16px; }
 .comment-input-area button { background: var(--primary); border: none; border-radius: 50%; width: 40px; height: 40px; color: white; cursor: pointer; }
 
-/* DUELOS E OUTROS */
+/* DUELOS */
 .feed-duel-card { height: 100dvh; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; background: linear-gradient(180deg, #0a0a1e, #030712); }
 .duel-inner { width: 100%; max-width: 500px; background: linear-gradient(180deg, rgba(30, 20, 50, 0.9), rgba(10, 15, 30, 0.95)); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 24px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
 .feed-duel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
@@ -181,6 +261,9 @@ html, body { margin: 0; padding: 0; height: 100dvh; overflow: hidden; background
 .empty-feed-state h3 { color: white; margin-bottom: 10px; }
 .empty-feed-state p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; }
 
+/* ═══════════════════════════════════════════════
+   MOMENTOS / STORIES (legacy — página própria substitui)
+   ═══════════════════════════════════════════════ */
 .story-viewer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 3500; display: none; flex-direction: column; }
 .story-progress { display: flex; gap: 5px; padding: 10px; position: absolute; top: 0; width: 100%; z-index: 10; box-sizing: border-box; }
 .progress-bar { flex: 1; height: 3px; background: rgba(255,255,255,0.3); border-radius: 3px; }
@@ -189,6 +272,9 @@ html, body { margin: 0; padding: 0; height: 100dvh; overflow: hidden; background
 .story-viewer img, .story-viewer video { width: 100%; height: 100%; object-fit: contain; }
 .story-close { position: absolute; top: 20px; right: 20px; font-size: 2rem; color: white; cursor: pointer; z-index: 10; }
 
+/* ═══════════════════════════════════════════════
+   REMIX STUDIO
+   ═══════════════════════════════════════════════ */
 .remix-studio-content{width:min(920px,94vw);max-height:92vh;overflow:auto}
 .remix-studio-description{color:var(--text-muted);font-size:.88rem;margin:0 0 10px}
 .remix-studio-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}
@@ -204,3 +290,183 @@ html, body { margin: 0; padding: 0; height: 100dvh; overflow: hidden; background
 @media(max-width:600px){.remix-studio-grid{gap:9px}.remix-studio-panel video{max-height:28vh}.remix-composite-preview{max-height:52vh}.remix-studio-actions button{flex:1}}
 .remix-quality-control{display:flex;align-items:center;gap:7px;color:var(--text-muted);font-size:.82rem;flex-wrap:wrap}
 .remix-quality-control select{background:#171717;color:#fff;border:1px solid var(--neon);border-radius:10px;padding:9px 10px;max-width:100%}
+
+/* ═══════════════════════════════════════════════
+   BANNER DE BATALHA AO VIVO
+   ═══════════════════════════════════════════════ */
+#battleBannerContainer {
+  position: fixed;
+  top: 105px;
+  left: 12px;
+  right: 12px;
+  z-index: 1500;
+  pointer-events: none;
+  animation: slideDownBanner 0.5s ease-out;
+}
+
+@keyframes slideDownBanner {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.battle-banner {
+  background: linear-gradient(135deg, rgba(126, 34, 206, 0.95), rgba(0, 102, 255, 0.95));
+  border: 1px solid rgba(168, 85, 247, 0.6);
+  border-radius: 20px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 8px 30px rgba(168, 85, 247, 0.5);
+  backdrop-filter: blur(15px);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease;
+}
+
+.battle-banner:active { transform: scale(0.98); }
+
+.battle-banner::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  animation: shimmerBanner 2.5s infinite;
+  pointer-events: none;
+}
+
+@keyframes shimmerBanner { 0% { left: -100%; } 100% { left: 100%; } }
+
+.battle-banner-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: #ffd700;
+  flex-shrink: 0;
+  animation: pulseBattleIcon 1.5s infinite;
+}
+
+@keyframes pulseBattleIcon { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+.battle-banner-avatars { display: flex; flex-shrink: 0; }
+.battle-banner-avatars img { width: 32px; height: 32px; border-radius: 50%; border: 2px solid white; object-fit: cover; background: #000; }
+.battle-banner-avatars img:nth-child(2) { margin-left: -12px; }
+
+.battle-banner-info { flex: 1; min-width: 0; }
+.battle-banner-info strong { color: white; font-size: 0.85rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
+.battle-banner-info span { color: rgba(255, 255, 255, 0.85); font-size: 0.7rem; display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+
+.live-dot {
+  width: 6px; height: 6px;
+  background: #00e676;
+  border-radius: 50%;
+  animation: pulseLiveDot 1s infinite;
+  box-shadow: 0 0 6px #00e676;
+}
+
+@keyframes pulseLiveDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.battle-banner-arrow { color: white; font-size: 1rem; flex-shrink: 0; }
+
+/* ═══════════════════════════════════════════════
+   LIVE E BATTLE CARDS NO FEED
+   ═══════════════════════════════════════════════ */
+.live-feed-card, .battle-feed-card {
+  height: 100dvh;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.live-feed-card { background: radial-gradient(circle at 50% 30%, rgba(255, 51, 102, 0.2), transparent 60%), linear-gradient(180deg, #1a0512, #030712); }
+.battle-feed-card { background: radial-gradient(circle at 50% 30%, rgba(168, 85, 247, 0.25), transparent 60%), linear-gradient(180deg, #0a0520, #030712); }
+
+.live-feed-inner, .battle-feed-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  width: 100%;
+  max-width: 400px;
+  z-index: 2;
+}
+
+.live-feed-badge, .battle-feed-badge {
+  background: var(--danger);
+  color: white;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 900;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: pulseBadge 1.5s infinite;
+  box-shadow: 0 0 20px rgba(255, 51, 102, 0.5);
+}
+
+.battle-feed-badge { background: linear-gradient(90deg, #7e22ce, #a855f7); box-shadow: 0 0 20px rgba(168, 85, 247, 0.5); }
+
+@keyframes pulseBadge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+.live-feed-dot { width: 8px; height: 8px; background: white; border-radius: 50%; animation: pulseDotLive 1s infinite; }
+@keyframes pulseDotLive { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.live-feed-avatar-wrap { position: relative; width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; }
+.live-pulse-ring { position: absolute; width: 140px; height: 140px; border-radius: 50%; border: 2px solid var(--danger); animation: livePulse 2s infinite ease-out; opacity: 0; }
+.live-pulse-ring:nth-child(1) { animation-delay: 0s; }
+.live-pulse-ring:nth-child(2) { animation-delay: 0.7s; }
+@keyframes livePulse { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.8); opacity: 0; } }
+
+.live-feed-avatar { width: 130px; height: 130px; border-radius: 50%; object-fit: cover; border: 3px solid var(--danger); box-shadow: 0 0 30px rgba(255, 51, 102, 0.6); z-index: 2; background: #000; }
+.live-feed-title, .battle-feed-title { font-size: 1.3rem; font-weight: 900; color: white; text-align: center; text-shadow: 0 2px 10px rgba(0,0,0,0.8); margin-top: 10px; }
+.live-feed-host { font-size: 0.9rem; color: var(--neon); display: flex; align-items: center; gap: 6px; font-weight: bold; }
+
+.live-feed-btn, .battle-feed-btn {
+  padding: 16px 36px;
+  border-radius: 30px;
+  border: none;
+  color: white;
+  font-weight: 900;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: 0.2s;
+  margin-top: 15px;
+}
+
+.live-feed-btn { background: linear-gradient(90deg, var(--danger), #ff5588); box-shadow: 0 8px 30px rgba(255, 51, 102, 0.5); }
+.battle-feed-btn { background: linear-gradient(90deg, #7e22ce, #a855f7); box-shadow: 0 8px 30px rgba(168, 85, 247, 0.5); }
+
+.live-feed-btn:active, .battle-feed-btn:active { transform: scale(0.95); }
+
+.live-feed-tip, .battle-feed-tip { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 5px; margin-top: 10px; }
+
+/* Battle card specific */
+.battle-feed-hosts { display: flex; align-items: center; gap: 20px; justify-content: center; width: 100%; }
+.battle-host { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; }
+.battle-host img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #a855f7; box-shadow: 0 0 25px rgba(168, 85, 247, 0.6); background: #000; }
+.battle-host:first-child img { border-color: var(--neon); box-shadow: 0 0 25px rgba(0, 204, 255, 0.6); }
+.battle-host span { color: white; font-weight: bold; font-size: 0.85rem; text-align: center; max-width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.battle-feed-vs { font-size: 1.5rem; font-weight: 900; color: #ffd700; font-style: italic; text-shadow: 0 0 20px rgba(255, 215, 0, 0.8); animation: vsPulse 1.5s infinite; }
+@keyframes vsPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+.battle-feed-title { margin-top: 20px; }

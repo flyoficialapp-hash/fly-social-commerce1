@@ -1,0 +1,150 @@
+/* ═══════════════════════════════════════════════
+   FLY · PÁGINAS LEGAIS (Termos e Privacidade)
+   ═══════════════════════════════════════════════ */
+
+body {
+  background: var(--bg-color);
+  background-image: var(--bg-gradient);
+  color: var(--text-main);
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+}
+
+.header-legal {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 20px;
+  background: rgba(3, 7, 18, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.header-legal i {
+  font-size: 1.3rem;
+  color: white;
+  cursor: pointer;
+}
+
+.header-legal h1 {
+  font-size: 1.2rem;
+  color: white;
+  margin: 0;
+}
+
+.legal-container {
+  padding: 20px;
+  padding-bottom: 60px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.legal-intro {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+/* Estilo do Acordeão (Accordion) */
+.legal-accordion {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 15px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: 0.3s ease;
+}
+
+.legal-accordion[open] {
+  border-color: var(--neon);
+  box-shadow: 0 0 15px rgba(0, 204, 255, 0.1);
+}
+
+.legal-accordion summary {
+  padding: 15px 20px;
+  font-weight: bold;
+  font-size: 1rem;
+  color: white;
+  cursor: pointer;
+  list-style: none; /* Remove a seta padrão */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.legal-accordion summary::-webkit-details-marker {
+  display: none; /* Remove a seta no Safari */
+}
+
+.legal-accordion summary::after {
+  content: '\f078'; /* Ícone de seta para baixo do FontAwesome */
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  font-size: 0.8rem;
+  color: var(--neon);
+  transition: transform 0.3s;
+}
+
+.legal-accordion[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.legal-content {
+  padding: 0 20px 20px 20px;
+  color: #ccc;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 15px;
+}
+
+.legal-content p {
+  margin-bottom: 10px;
+}
+
+.legal-content ul {
+  margin-left: 20px;
+  margin-bottom: 10px;
+}
+
+.legal-content li {
+  margin-bottom: 5px;
+}
+
+.legal-content strong {
+  color: white;
+}
+
+/* Botão de Voltar ao Topo */
+.btn-back-top {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  background: transparent;
+  border: 1px solid var(--neon);
+  color: var(--neon);
+  border-radius: 12px;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  margin-top: 30px;
+  transition: 0.3s;
+}
+
+.btn-back-top:hover {
+  background: rgba(0, 204, 255, 0.1);
+}
+
+.last-updated {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 20px;
+}
