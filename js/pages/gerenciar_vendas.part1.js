@@ -46,7 +46,7 @@ async function loadSales() {
     .order('created_at', { ascending: false });
 
   if (error) { 
-    list.innerHTML = `<p style="color:red; text-align:center;">Erro ao carregar pedidos.</p>`; 
+    if(list) list.innerHTML = `<p style="color:red; text-align:center;">Erro ao carregar pedidos.</p>`; 
     showToast('Erro ao carregar pedidos.', 'error');
     return; 
   }
@@ -75,20 +75,29 @@ function updateStats() {
   // Animação do número total
   animateValue("totalSalesDisplay", 0, totalVendido, 1500);
 
-  document.getElementById('pendingOrders').innerText = pendentes;
-  document.getElementById('sentOrders').innerText = enviados;
-  document.getElementById('completedOrders').innerText = concluidos;
+  const pendingEl = document.getElementById('pendingOrders');
+  if (pendingEl) pendingEl.innerText = pendentes;
+  
+  const sentEl = document.getElementById('sentOrders');
+  if (sentEl) sentEl.innerText = enviados;
+  
+  const completedEl = document.getElementById('completedOrders');
+  if (completedEl) completedEl.innerText = concluidos;
 
   // Lógica da Meta (Vamos definir uma meta de 100.000 Kz para o exemplo)
   const metaMensal = 100000;
   let percentMeta = Math.round((totalVendido / metaMensal) * 100);
   if (percentMeta > 100) percentMeta = 100;
 
-  document.getElementById('goalPercent').innerText = `${percentMeta}%`;
-  document.getElementById('goalFill').style.width = `${percentMeta}%`;
+  const goalPercentEl = document.getElementById('goalPercent');
+  if (goalPercentEl) goalPercentEl.innerText = `${percentMeta}%`;
+  
+  const goalFillEl = document.getElementById('goalFill');
+  if (goalFillEl) goalFillEl.style.width = `${percentMeta}%`;
   
   if (percentMeta >= 100) {
-    document.querySelector('.goal-subtext').innerHTML = '<span style="color: #ffd700;"><i class="fa-solid fa-crown"></i> Meta atingida! És um Vendedor Ouro.</span>';
+    const subtextEl = document.querySelector('.goal-subtext');
+    if (subtextEl) subtextEl.innerHTML = '<span style="color: #ffd700;"><i class="fa-solid fa-crown"></i> Meta atingida! És um Vendedor Ouro.</span>';
   }
 }
 
@@ -114,15 +123,30 @@ function animateValue(id, start, end, duration) {
   window.requestAnimationFrame(step);
 }
 
+// ✅ FUNÇÃO CORRIGIDA E BLINDADA
 function setFilter(filter) {
   currentFilter = filter;
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById(`tab-${filter}`).classList.add('active');
+  
+  // Tenta encontrar o botão da tab pelo ID
+  let activeTab = document.getElementById(`tab-${filter}`);
+  
+  // Se não encontrar por ID, tenta encontrar pelo atributo onclick
+  if (!activeTab) {
+    activeTab = document.querySelector(`.tab[onclick*="setFilter('${filter}')"]`);
+  }
+  
+  // Só adiciona a classe se o elemento existir
+  if (activeTab) {
+    activeTab.classList.add('active');
+  }
+  
   filterAndRenderOrders();
 }
 
 function filterAndRenderOrders() {
-  searchQuery = document.getElementById('searchInput').value.toLowerCase();
+  const searchInput = document.getElementById('searchInput');
+  searchQuery = searchInput ? searchInput.value.toLowerCase() : '';
   
   let filtered = allSales;
   if (currentFilter !== 'todos') {
@@ -142,6 +166,7 @@ function filterAndRenderOrders() {
 
 function renderOrders(filtered) {
   const list = document.getElementById('ordersList');
+  if (!list) return;
 
   if (filtered.length === 0) {
     list.innerHTML = `<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>Nenhum pedido encontrado nesta categoria.</p></div>`;

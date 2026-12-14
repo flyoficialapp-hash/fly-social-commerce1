@@ -9,6 +9,23 @@ let postOffset = 0; let hasMorePosts = false;
 let duelOffset = 0; let hasMoreDuels = false;
 let editingPostId = null; let deletingPostId = null;
 
+// ==========================================
+// HELPERS
+// ==========================================
+async function createNotificationIfAllowed(receiverId, senderId, type, postId = null) {
+  if (receiverId === senderId) return;
+  try {
+    const { data: profile } = await supabaseClient.from('profiles').select('notify_likes, notify_follows').eq('id', receiverId).single();
+    if (!profile) return;
+    if ((type === 'like' || type === 'comment') && profile.notify_likes === false) return;
+    if ((type === 'follow' || type === 'friend') && profile.notify_follows === false) return;
+
+    const notifData = { user_id: receiverId, sender_id: senderId, type };
+    if (postId) notifData.post_id = postId;
+    await supabaseClient.from('notifications').insert([notifData]);
+  } catch (err) { console.error('Erro na notificação:', err); }
+}
+
 function formatKz(value) { return new Intl.NumberFormat('pt-AO', { style: 'currency', currency: 'AOA' }).format(value).replace('AOA', 'Kz'); }
 function showToast(message, type = 'success') {
   const toast = document.createElement('div');
@@ -113,7 +130,8 @@ async function loadProfile() {
       
       document.getElementById('userName').innerHTML = `${profile.username || "Utilizador FLY"} ${badgesHtml}`;
       document.getElementById('userBio').innerText = profile.bio || "Sem biografia.";
-      document.getElementById('userAvatar').src = profile.avatar_url || 'default-avatar.png';
+      
+      document.getElementById('userAvatar').src = profile.avatar_url || '../assets/default-avatar.png';
       
       if (profile.created_at) {
         const date = new Date(profile.created_at);
@@ -253,7 +271,7 @@ async function denunciarPerfil() {
 
 async function bloquearPerfil() {
   if (!confirm('Tens a certeza que queres bloquear este utilizador?')) return;
-  const { error } = await supabaseClient.from('blocked_users').insert([{ blocker_id: loggedInUser, blocked_id: profileUser }]);
+  const { error } = await supabaseClient.from('blocks').insert([{ blocker_id: loggedInUser, blocked_id: profileUser }]);
   if (error) { showToast('Erro ao bloquear.', 'error'); } else { showToast('Utilizador bloqueado.', 'success'); closeModal('profileOptionsModal'); setTimeout(() => window.location.href = 'home.html', 1500); }
 }
 
@@ -314,7 +332,6 @@ async function loadProducts() {
         const card = document.createElement('div'); card.className = 'product-card';
         card.onclick = () => window.location.href = `produto.html?id=${product.id}`;
         
-        // ✅ CORREÇÃO DA IMAGEM QUEBRADA AQUI
         card.innerHTML = `<img src="${product.image_url || 'https://via.placeholder.com/150?text=Sem+Foto'}" onerror="this.src='https://via.placeholder.com/150?text=Erro+na+Foto'" class="product-image"><div class="product-info"><div class="product-title">${product.name}</div><div class="product-price">${formatKz(product.price)}</div></div>`;
         
         grid.appendChild(card);
@@ -376,8 +393,14 @@ function updateFriendButton() {
 }
 
 async function toggleFollow() {
-  if (isFollowing) { await supabaseClient.from('follows').delete().eq('follower_id', loggedInUser).eq('following_id', profileUser); isFollowing = false; } 
-  else { await supabaseClient.from('follows').insert([{ follower_id: loggedInUser, following_id: profileUser }]); isFollowing = true; await supabaseClient.from('notifications').insert([{ user_id: profileUser, sender_id: loggedInUser, type: 'follow' }]); }
+  if (isFollowing) { 
+    await supabaseClient.from('follows').delete().eq('follower_id', loggedInUser).eq('following_id', profileUser); 
+    isFollowing = false; 
+  } else { 
+    await supabaseClient.from('follows').insert([{ follower_id: loggedInUser, following_id: profileUser }]); 
+    isFollowing = true; 
+    await createNotificationIfAllowed(profileUser, loggedInUser, 'follow');
+  }
   updateFollowButton(); loadProfile();
 }
 
@@ -386,7 +409,11 @@ async function sendFriendRequest() {
   const btn = document.getElementById('btnFriend'); btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
   const { error } = await supabaseClient.from('friendships').insert([{ requester_id: loggedInUser, addressee_id: profileUser, status: 'pendente' }]);
   if (error) { showToast('Erro ao enviar pedido: ' + error.message, 'error'); updateFriendButton(); } 
-  else { friendshipStatus = 'pendente'; updateFriendButton(); await supabaseClient.from('notifications').insert([{ user_id: profileUser, sender_id: loggedInUser, type: 'friend' }]); }
+  else { 
+    friendshipStatus = 'pendente'; 
+    updateFriendButton(); 
+    await createNotificationIfAllowed(profileUser, loggedInUser, 'friend');
+  }
 }
 
 function goToChat() { window.location.href = `conversa.html?seller_id=${profileUser}`; }

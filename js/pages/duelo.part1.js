@@ -7,6 +7,23 @@ let timerInterval = null;
 let selectedChoiceForJustification = null;
 let isTiebreakerActive = false;
 
+// ==========================================
+// HELPERS
+// ==========================================
+async function createNotificationIfAllowed(receiverId, senderId, type, postId = null) {
+  if (receiverId === senderId) return;
+  try {
+    const { data: profile } = await supabaseClient.from('profiles').select('notify_likes, notify_follows').eq('id', receiverId).single();
+    if (!profile) return;
+    if (type === 'like' || type === 'comment') { if (profile.notify_likes === false) return; }
+    if (type === 'follow' || type === 'friend') { if (profile.notify_follows === false) return; }
+
+    const notifData = { user_id: receiverId, sender_id: senderId, type };
+    if (postId) notifData.post_id = postId;
+    await supabaseClient.from('notifications').insert([notifData]);
+  } catch (err) { console.error('Erro na notificação:', err); }
+}
+
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
@@ -33,7 +50,6 @@ async function init() {
 
   await fetchDuelData(duelId);
   
-  // ✅ FIX CRÍTICO: Se o duelo não foi encontrado, para a execução aqui e não lê o allow_comments!
   if (!duelData) return;
 
   if (!isExpired) startLiveTimer();
@@ -261,9 +277,8 @@ async function submitVote(choice, justification) {
     renderDuel(); return;
   }
 
-  if (duelData.creator_id !== currentUser) {
-    await supabaseClient.from('notifications').insert([{ user_id: duelData.creator_id, sender_id: currentUser, type: 'duel_vote', post_id: duelData.id }]);
-  }
+  // NOTIFICAÇÃO DE VOTO
+  await createNotificationIfAllowed(duelData.creator_id, currentUser, 'duel_vote', duelData.id);
 
   hasVoted = true; userVoteChoice = choice;
   showToast('Voto registado! 🏆', 'success');
@@ -288,7 +303,9 @@ async function addComment() {
   if (!text) return; input.value = '';
   const { error } = await supabaseClient.from('duel_comments').insert([{ duel_id: duelData.id, user_id: currentUser, content: text }]);
   if (error) { showToast('Erro ao comentar.', 'error'); return; }
-  if (duelData.creator_id !== currentUser) await supabaseClient.from('notifications').insert([{ user_id: duelData.creator_id, sender_id: currentUser, type: 'duel_comment', post_id: duelData.id }]);
+  
+  // NOTIFICAÇÃO DE COMENTÁRIO
+  await createNotificationIfAllowed(duelData.creator_id, currentUser, 'duel_comment', duelData.id);
   loadComments();
 }
 
