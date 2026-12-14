@@ -18,7 +18,10 @@
   </header>
   
   <div class="search-bar">
-    <input type="text" id="searchInput" class="search-input" placeholder="O que procuras hoje?..." onkeyup="filterProducts()">
+    <div class="search-input-wrapper">
+      <input type="text" id="searchInput" class="search-input" placeholder="O que procuras hoje?..." onkeyup="filterProducts()">
+      <i class="fa-solid fa-xmark clear-search" id="clearSearchBtn" onclick="clearSearch()"></i>
+    </div>
     <button class="btn-filter" id="btnFilter" onclick="openFilterModal()"><i class="fa-solid fa-sliders"></i></button>
   </div>
   
@@ -31,6 +34,7 @@
   </div>
   
   <div class="products-grid" id="productsGrid">
+    <!-- Skeletons -->
     <div class="skeleton-product-card"><div class="skeleton-img-market"></div><div class="skeleton-text-market"></div><div class="skeleton-text-market short"></div></div>
     <div class="skeleton-product-card"><div class="skeleton-img-market"></div><div class="skeleton-text-market"></div><div class="skeleton-text-market short"></div></div>
   </div>
@@ -40,7 +44,7 @@
     <div class="product-sheet" id="productSheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
       <div class="sheet-image-container">
-        <img id="sheetImage" src="" alt="Produto">
+        <img id="sheetImage" alt="Produto">
         <button class="btn-close-sheet" onclick="closeProductSheet()"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="sheet-content">
@@ -57,6 +61,41 @@
           <button class="btn-sheet-fav" onclick="toggleSheetFavorite()"><i class="fa-regular fa-heart" id="sheetFavIcon"></i></button>
           <button class="btn-sheet-buy" onclick="quickBuy()"><i class="fa-solid fa-bolt"></i> Comprar Agora</button>
           <button class="btn-sheet-chat" onclick="chatWithSeller()"><i class="fa-solid fa-comment"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE FILTRO (NOVO) -->
+  <div class="product-sheet-overlay" id="filterModal" onclick="closeFilterModal(event)">
+    <div class="product-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-content">
+        <h2 style="color: white; margin-bottom: 5px;">Filtrar e Ordenar</h2>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 15px;">Refina a tua pesquisa para encontrares o que precisas.</p>
+        
+        <!-- Ordenação -->
+        <div class="input-group">
+          <label>Ordenar por</label>
+          <select id="sortSelect" class="search-input" style="width: 100%;">
+            <option value="recentes">Mais Recentes</option>
+            <option value="preco_asc">Menor Preço</option>
+            <option value="preco_desc">Maior Preço</option>
+          </select>
+        </div>
+
+        <div class="input-group" style="margin-top: 15px;">
+          <label>Preço Mínimo (Kz)</label>
+          <input type="number" id="filterMinPrice" class="search-input" style="width: 100%;" placeholder="Ex: 1000">
+        </div>
+        <div class="input-group">
+          <label>Preço Máximo (Kz)</label>
+          <input type="number" id="filterMaxPrice" class="search-input" style="width: 100%;" placeholder="Ex: 50000">
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button class="btn-sheet-fav" style="width: 100%; border-radius: 16px; height: 50px;" onclick="clearFilters()">Limpar</button>
+          <button class="btn-sheet-buy" onclick="applyPriceFilter()" style="height: 50px;">Aplicar Filtro</button>
         </div>
       </div>
     </div>

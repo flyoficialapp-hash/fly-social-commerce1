@@ -123,10 +123,13 @@
         <div class="settings-item-left"><div class="settings-icon icon-blue"><i class="fa-solid fa-circle-question"></i></div><div class="settings-text"><h4>Centro de Ajuda</h4><p>Fala com a equipa de suporte</p></div></div>
         <i class="fa-solid fa-chevron-right chevron"></i>
       </div>
-      <div class="settings-item" onclick="openModal('modalTerms')">
+      
+      <!-- CORRIGIDO: Agora abre as páginas reais -->
+      <div class="settings-item" onclick="window.location.href='termos.html'">
         <div class="settings-item-left"><div class="settings-icon icon-blue"><i class="fa-solid fa-file-contract"></i></div><div class="settings-text"><h4>Termos e Políticas</h4><p>Regras e privacidade</p></div></div>
         <i class="fa-solid fa-chevron-right chevron"></i>
       </div>
+
       <div class="settings-item" onclick="clearCache()">
         <div class="settings-item-left"><div class="settings-icon icon-blue"><i class="fa-solid fa-broom"></i></div><div class="settings-text"><h4>Limpar Cache</h4><p>Liberta espaço e melhora o desempenho</p></div></div>
         <i class="fa-solid fa-chevron-right chevron"></i>
@@ -147,6 +150,7 @@
     </div>
   </div>
 
+  <!-- MODAIS MANTIDOS -->
   <div class="modal-overlay" id="modalPassword">
     <div class="modal-content">
       <div class="modal-header"><h3><i class="fa-solid fa-lock"></i> Nova Palavra-passe</h3><i class="fa-solid fa-xmark" onclick="closeModal('modalPassword')"></i></div>
@@ -172,8 +176,6 @@
   <div class="modal-overlay" id="modalAddress"><div class="modal-content"><div class="modal-header"><h3><i class="fa-solid fa-location-dot"></i> Endereço</h3><i class="fa-solid fa-xmark" onclick="closeModal('modalAddress')"></i></div><div class="input-group"><label>Endereço Completo</label><textarea id="deliveryAddress" class="input-glass" rows="3" placeholder="Rua, Bairro, Nº da Casa..."></textarea></div><div class="modal-footer"><button class="btn-cancel" onclick="closeModal('modalAddress')">Cancelar</button><button class="btn-save" onclick="saveAddress()" id="btnSaveAddress">Guardar</button></div></div></div>
 
   <div class="modal-overlay" id="modalDeleteAccount"><div class="modal-content"><div class="modal-header"><h3 style="color: var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i> Apagar Conta</h3><i class="fa-solid fa-xmark" onclick="closeModal('modalDeleteAccount')"></i></div><p style="font-size: 0.9rem; color: white; margin-bottom: 15px;">Tens a certeza? Esta ação é <strong>irreversível</strong>.</p><div class="input-group"><label style="color: var(--danger);">Escreve "APAGAR" para confirmar</label><input type="text" id="confirmDeleteText" class="input-glass" placeholder="APAGAR"></div><div class="modal-footer"><button class="btn-cancel" onclick="closeModal('modalDeleteAccount')">Cancelar</button><button class="btn-danger" onclick="executeDeleteAccount()" id="btnDeleteAccount">Apagar</button></div></div></div>
-
-  <div class="modal-overlay" id="modalTerms"><div class="modal-content"><div class="modal-header"><h3><i class="fa-solid fa-file-contract"></i> Termos e Políticas</h3><i class="fa-solid fa-xmark" onclick="closeModal('modalTerms')"></i></div><div class="terms-text"><strong>1. Termos de Serviço</strong><br>Ao utilizar a FLY, concordas em não publicar conteúdo ilegal.<br><br><strong>2. Política de Privacidade</strong><br>Os teus dados são usados exclusivamente para processar encomendas.<br><br><strong>3. FlyCoins e Duelos</strong><br>Qualquer manipulação resultará em banimento.</div><button class="btn-save" style="width: 100%;" onclick="closeModal('modalTerms')">Entendido</button></div></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/supabase.js"></script>

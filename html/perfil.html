@@ -31,7 +31,8 @@
     <div class="profile-header" id="profileHeader">
       <div class="profile-avatar-container">
         <div class="profile-avatar" id="avatarRing">
-          <img src="" alt="Avatar" id="userAvatar" onerror="this.src='../assets/default-avatar.png'">
+          <!-- CORRIGIDO AQUI: src vazio trocado pelo caminho da imagem default -->
+          <img src="../assets/default-avatar.png" alt="Avatar" id="userAvatar" onerror="this.src='../assets/default-avatar.png'">
         </div>
         <div class="edit-avatar-btn" id="editAvatarBtn" onclick="window.location.href='editar_perfil.html'" style="display: none;"><i class="fa-solid fa-pen"></i></div>
       </div>
@@ -135,7 +136,8 @@
     <div class="qr-box">
       <h3 style="margin-bottom: 15px; color: var(--neon);"><i class="fa-solid fa-qrcode"></i> O Teu QR Code</h3>
       <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">Mostra este código para as pessoas te encontrarem rapidamente.</p>
-      <img id="qrCodeImage" src="" style="width: 200px; height: 200px; border-radius: 15px; border: 3px solid var(--neon); background: white; padding: 10px; margin-bottom: 20px;">
+      <!-- CORRIGIDO AQUI: src vazio trocado pelo caminho da imagem default -->
+      <img id="qrCodeImage" src="../assets/default-avatar.png" style="width: 200px; height: 200px; border-radius: 15px; border: 3px solid var(--neon); background: white; padding: 10px; margin-bottom: 20px;">
       <button class="btn-save-edit" style="width: 100%;" onclick="closeModal('qrCodeModal')">Fechar</button>
     </div>
   </div>

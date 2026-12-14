@@ -2,8 +2,10 @@
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>FLY - Notificações</title>
+  
+  <!-- CAMINHOS CORRIGIDOS AQUI -->
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="../css/pages/notificacoes.css">
@@ -11,23 +13,35 @@
 <body>
 
   <header class="header">
-    <i class="fa-solid fa-arrow-left" onclick="window.location.href='home.html'" style="font-size: 1.5rem; cursor: pointer;"></i>
+    <i class="fa-solid fa-arrow-left" style="cursor: pointer;" onclick="window.location.href='home.html'"></i>
     <div class="header-title"><img src="../assets/logo.png" alt="FLY"> Atividade</div>
     <div style="width: 24px;"></div>
   </header>
 
   <div class="tabs">
     <div class="tab active" id="tab-geral" onclick="switchTab('geral')">Geral</div>
-    <div class="tab" id="tab-pedidos" onclick="switchTab('pedidos')">Pedidos <span id="badgeRequests" style="background:var(--danger); color:white; padding:2px 6px; border-radius:10px; font-size:0.7rem; display:none;">0</span></div>
+    <div class="tab" id="tab-pedidos" onclick="switchTab('pedidos')">Pedidos <span id="badgeRequests" style="display:none; background:var(--danger); color:white; padding:2px 8px; border-radius:10px; font-size:0.7rem; margin-left:5px;">0</span></div>
   </div>
 
   <div class="notif-container" id="contentArea">
     <div class="skeleton-notif-card"><div class="skeleton-notif-avatar"></div><div class="skeleton-notif-info"><div class="skeleton-notif-text"></div><div class="skeleton-notif-time"></div></div></div>
+    <div class="skeleton-notif-card"><div class="skeleton-notif-avatar"></div><div class="skeleton-notif-info"><div class="skeleton-notif-text"></div><div class="skeleton-notif-time"></div></div></div>
   </div>
+
+  <!-- MENU FLUTUANTE (O TEU MENU COM O BOTÃO +) -->
+  <nav class="bottom-nav-new">
+    <a href="home.html" class="nav-item-new"><i class="fa-solid fa-house"></i><span>Início</span></a>
+    <div class="nav-item-new create-btn-wrapper" onclick="window.location.href='home.html'">
+      <div class="create-btn"><i class="fa-solid fa-plus"></i></div>
+      <span>Criar</span>
+    </div>
+    <a href="explorar.html" class="nav-item-new"><i class="fa-solid fa-compass"></i><span>Explorar</span></a>
+  </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/supabase.js"></script>
   <script src="../js/calls.js"></script>
+  <!-- CAMINHO DO JS CORRIGIDO -->
   <script src="../js/pages/notificacoes.part1.js"></script>
 </body>
 </html>

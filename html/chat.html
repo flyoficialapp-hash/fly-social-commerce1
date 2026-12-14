@@ -6,11 +6,47 @@
   <title>FLY - Chat</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="../css/pages/chat.css">
+  <link rel="stylesheet" href="../css/pages/chat.css?v=3">
+
+  <!-- ESTILO DE SEGURANÇA (Evita que a página fique "crua" se o CSS falhar) -->
+  <style>
+    body { background-color: #030712; color: white; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+    .chat-header { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: rgba(3, 7, 18, 0.95); border-bottom: 1px solid rgba(0, 204, 255, 0.2); }
+    .header-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+    .my-avatar { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #00ccff; object-fit: cover; }
+    .search-input-container { background: rgba(255,255,255,0.05); border: 1px solid rgba(0, 204, 255, 0.2); border-radius: 20px; padding: 8px 15px; display: flex; align-items: center; gap: 10px; flex: 1; }
+    .search-input-container i { color: #00ccff; }
+    .search-input-container input { background: transparent; border: none; color: white; outline: none; width: 100%; font-size: 0.9rem; }
+    .header-right i { font-size: 1.5rem; color: white; cursor: pointer; }
+    
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 0 15px; }
+    .section-title { color: white; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+    .section-title .dot { width: 8px; height: 8px; background: #00e676; border-radius: 50%; }
+    
+    /* Botão "Todos >" Azul */
+    .section-link { color: #00ccff; font-size: 0.85rem; font-weight: bold; cursor: pointer; }
+    
+    .chat-tabs-container { padding: 15px; }
+    .chat-tabs { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+    .chat-tab { padding: 8px 16px; border-radius: 20px; background: rgba(10, 25, 50, 0.4); border: 1px solid rgba(0, 204, 255, 0.2); font-size: 0.85rem; color: #8892b0; cursor: pointer; white-space: nowrap; font-weight: bold; }
+    
+    /* Botão "Todos" Azul */
+    .chat-tab.active { background: #0066ff; color: white; border-color: #0066ff; }
+    
+    .chat-list { padding: 0 15px 90px 15px; }
+    .skeleton-chat-item { display: flex; gap: 15px; padding: 15px; background: rgba(10, 25, 50, 0.4); border-radius: 20px; margin-bottom: 10px; }
+    .skeleton-chat-avatar { width: 55px; height: 55px; border-radius: 50%; background: #1a2235; }
+    .skeleton-chat-info { flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+    .skeleton-chat-name { height: 16px; width: 40%; background: #1a2235; border-radius: 5px; }
+    .skeleton-chat-msg { height: 14px; width: 80%; background: #1a2235; border-radius: 5px; }
+    
+    .empty-state { text-align: center; color: #8892b0; padding: 50px 20px; }
+    .empty-state i { font-size: 3rem; margin-bottom: 15px; color: rgba(0, 204, 255, 0.2); }
+  </style>
 </head>
 <body>
 
-  <header class="header">
+  <header class="chat-header">
     <div class="header-left">
       <img id="myHeaderAvatar" src="../assets/default-avatar.png" class="my-avatar" onclick="window.location.href='perfil.html'">
       <div class="search-input-container">
@@ -28,7 +64,7 @@
       <div class="section-title"><div class="dot"></div> Amigos Ativos</div>
       <div class="section-link" onclick="window.location.href='lista_usuarios.html?type=amigos'">Todos ></div>
     </div>
-    <div class="active-friends-list" id="activeFriendsList"></div>
+    <div class="active-friends-list" id="activeFriendsList" style="padding: 0 15px;"></div>
   </div>
 
   <div class="chat-tabs-container">

@@ -6,7 +6,7 @@
   <title>FLY - Início</title>
   <link rel="stylesheet" href="../css/style.css?v=25">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="../css/pages/home.css?v=25">
+  <link rel="stylesheet" href="../css/pages/home.css?v=27">
 </head>
 <body>
 
@@ -20,6 +20,21 @@
       <i class="fa-solid fa-magnifying-glass" onclick="openSearchFromMenu()"></i>
       <i class="fa-solid fa-ellipsis-vertical" onclick="toggleHeaderMenu()"></i>
     </div>
+  </div>
+
+  <!-- ✅ TABS: Para Ti / Seguindo -->
+  <div class="feed-tabs-container">
+    <button class="feed-tab active" id="tabParaTi" onclick="switchFeedTab('parati')">
+      <i class="fa-solid fa-wand-magic-sparkles"></i> Para Ti
+    </button>
+    <button class="feed-tab" id="tabSeguindo" onclick="switchFeedTab('seguindo')">
+      <i class="fa-solid fa-user-group"></i> Seguindo
+    </button>
+  </div>
+
+  <!-- ✅ BANNER DE BATALHAS ATIVAS -->
+  <div id="battleBannerContainer" style="display: none;">
+    <div class="battle-banner" id="battleBanner"></div>
   </div>
 
   <!-- FEED TIKTOK -->
@@ -46,13 +61,12 @@
     <a href="explorar.html" class="nav-item-new"><i class="fa-solid fa-compass"></i><span>Explorar</span></a>
   </nav>
 
-  <!-- MENU BOTTOM SHEET (OPÇÕES GLOBAIS + POST ATUAL) -->
+  <!-- MENU BOTTOM SHEET -->
   <div class="bottom-sheet-overlay" id="headerMenuOverlay" onclick="closeHeaderMenu(event)">
     <div class="bottom-sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
       <div class="sheet-title">Menu</div>
       
-      <!-- AQUI ENTRAM AS OPÇÕES DINÂMICAS DO POST ATUAL -->
       <div id="dynamicPostOptions" style="display: none; width: 100%;"></div>
       
       <button class="sheet-btn" onclick="openSearchFromMenu()"><i class="fa-solid fa-magnifying-glass"></i> Pesquisar</button>
@@ -66,7 +80,7 @@
     </div>
   </div>
 
-  <!-- MOMENTOS VIEWER -->
+  <!-- MOMENTOS VIEWER (legacy — a página própria momentos.html substitui) -->
   <div class="story-viewer" id="storyViewer">
     <div class="story-progress" id="storyProgress"></div>
     <i class="fa-solid fa-xmark story-close" onclick="closeStory()"></i>
@@ -180,6 +194,6 @@
   <script src="../js/supabase.js?v=25"></script>
   <script src="../js/calls.js?v=25"></script>
   <script src="../js/utils.js?v=25"></script>
-  <script src="../js/pages/home.part1.js?v=25"></script>
+  <script src="../js/pages/home.part1.js?v=27"></script>
 </body>
 </html>

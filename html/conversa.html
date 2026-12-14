@@ -6,16 +6,19 @@
   <title>FLY - Chat</title>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="../css/pages/conversa.css">
+  <!-- IMPORTANTE: O CSS DA CONVERSA É CARREGADO AQUI -->
+  <link rel="stylesheet" href="../css/pages/conversa.css?v=2">
 </head>
-<body>
-  <header class="chat-header">
+<body class="chat-body-light">
+
+  <!-- HEADER (Fundo branco, texto escuro) -->
+  <header class="chat-header-clean">
     <div class="header-left">
-      <i class="fa-solid fa-arrow-left" onclick="window.location.href='chat.html'"></i>
+      <i class="fa-solid fa-arrow-left back-icon" onclick="window.location.href='chat.html'"></i>
       <img id="chatAvatar" src="../assets/default-avatar.png" class="chat-avatar" alt="Avatar">
       <div class="chat-user-info">
-        <div id="chatSellerName" class="chat-user-name">A carregar... <i class="fa-solid fa-circle-check" style="color: var(--neon); font-size: 0.8rem;"></i></div>
-        <div class="chat-status"><div class="dot"></div> Online agora</div>
+        <div id="chatSellerName" class="chat-user-name">A carregar... <i class="fa-solid fa-circle-check verified-badge"></i></div>
+        <div class="chat-status"><i class="fa-solid fa-circle dot-online"></i> Online agora</div>
       </div>
     </div>
     <div class="header-actions">
@@ -25,8 +28,9 @@
     </div>
   </header>
 
-  <div class="chat-messages" id="chatMessages">
-    <button id="btnLoadMoreMessages" onclick="loadMessages(true)" style="display: none; margin: 10px auto; padding: 8px 15px; border-radius: 20px; background: rgba(255,255,255,0.1); color: var(--neon); border: 1px solid var(--neon); font-size: 0.8rem; cursor: pointer;">
+  <!-- ÁREA DE MENSAGENS (Fundo cinza claro) -->
+  <div class="chat-messages-clean" id="chatMessages">
+    <button id="btnLoadMoreMessages" onclick="loadMessages(true)" style="display: none; margin: 10px auto; padding: 8px 15px; border-radius: 20px; background: #fff; color: #0066ff; border: 1px solid #0066ff; font-size: 0.8rem; cursor: pointer;">
       <i class="fa-solid fa-arrow-up"></i> Carregar anteriores
     </button>
   </div>
@@ -42,7 +46,8 @@
     </div>
   </div>
 
-  <div class="chat-bottom-area" id="chatInputArea">
+  <!-- ÁREA DE INPUT (Fundo branco) -->
+  <div class="chat-input-area-clean" id="chatInputArea">
     
     <!-- PRÉ-VISUALIZAÇÃO DA RESPOSTA -->
     <div class="reply-preview-container" id="replyPreviewContainer">
@@ -53,15 +58,17 @@
       <i class="fa-solid fa-xmark" onclick="cancelReply()"></i>
     </div>
 
-    <div class="text-input-row">
-      <div class="text-input-wrapper">
-        <i class="fa-regular fa-face-smile" onclick="toggleEmojiPanel()"></i>
-        <input type="text" id="messageInput" class="chat-input" placeholder="Escreva a sua mensagem..." onkeypress="handleKeyPress(event)" autocomplete="off" enterkeyhint="send" oninput="handleTyping()">
-        <i class="fa-solid fa-paperclip" onclick="document.getElementById('fileInput').click()"></i>
+    <!-- BARRA DE TEXTO -->
+    <div class="text-input-row-clean">
+      <div class="text-input-wrapper-clean">
+        <i class="fa-regular fa-face-smile emoji-icon" onclick="toggleEmojiPanel()"></i>
+        <input type="text" id="messageInput" class="chat-input-clean" placeholder="Escreve uma mensagem..." onkeypress="handleKeyPress(event)" autocomplete="off" enterkeyhint="send" oninput="handleTyping()">
+        <i class="fa-solid fa-paperclip attach-icon" onclick="document.getElementById('fileInput').click()"></i>
       </div>
     </div>
 
-    <div class="action-buttons-row">
+    <!-- BOTÕES DE AÇÃO (Estilo da imagem) -->
+    <div class="action-buttons-row-clean">
       <div class="action-btn-circle" id="btnAudio" 
            onmousedown="startRecording('audio')" 
            onmouseup="stopRecording()" 
@@ -69,30 +76,34 @@
            ontouchstart="startRecording('audio')" 
            ontouchend="stopRecording()"
            ontouchmove="handleAudioSwipe(event)">
-        <div class="icon-bg"><i class="fa-solid fa-microphone"></i></div>
-        <span>Áudio</span>
+        <div class="icon-bg bg-blue"><i class="fa-solid fa-microphone"></i></div>
+        <span>Gravar Áudio</span>
       </div>
       
       <div class="action-btn-circle" onclick="startRecording('video')">
-        <div class="icon-bg"><i class="fa-solid fa-video"></i></div>
-        <span>Vídeo</span>
+        <div class="icon-bg bg-purple"><i class="fa-solid fa-video"></i></div>
+        <span>Gravar Vídeo</span>
       </div>
-      <div class="action-btn-circle" onclick="triggerFileUpload('audio/*')">
-        <div class="icon-bg"><i class="fa-solid fa-music"></i></div>
-        <span>Música</span>
-      </div>
-      <div class="action-btn-circle" onclick="triggerFileUpload('image/*')">
-        <div class="icon-bg"><i class="fa-solid fa-image"></i></div>
-        <span>Foto</span>
-      </div>
+      
       <div class="action-btn-circle" onclick="triggerFileUpload('*/*')">
-        <div class="icon-bg"><i class="fa-solid fa-paperclip"></i></div>
-        <span>Ficheiro</span>
+        <div class="icon-bg bg-orange"><i class="fa-solid fa-folder"></i></div>
+        <span>Enviar Arquivo</span>
       </div>
-      <div class="action-btn-circle send" onclick="sendMessage()">
-        <div class="icon-bg"><i class="fa-solid fa-paper-plane"></i></div>
-        <span>Enviar</span>
+      
+      <div class="action-btn-circle" onclick="triggerFileUpload('video/*')">
+        <div class="icon-bg bg-green"><i class="fa-solid fa-play"></i></div>
+        <span>Carregar Vídeo</span>
       </div>
+      
+      <div class="action-btn-circle" onclick="triggerFileUpload('audio/*')">
+        <div class="icon-bg bg-pink"><i class="fa-solid fa-music"></i></div>
+        <span>Carregar Música</span>
+      </div>
+    </div>
+
+    <!-- BOTÃO DE ENVIAR (Só aparece quando há texto) -->
+    <div class="send-button-container" id="sendButtonContainer" style="display: none;">
+      <button class="send-btn-clean" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
     </div>
 
     <input type="file" id="fileInput" accept="image/*,video/*" style="display: none;" onchange="uploadMedia(event)">
@@ -102,6 +113,7 @@
     <i class="fa-solid fa-ban"></i> Bloqueaste este utilizador. Não podes enviar mensagens.
   </div>
 
+  <!-- MODAIS (Mantidos iguais) -->
   <div class="bottom-sheet-overlay" id="videoPreviewOverlay" onclick="discardRecordedVideo()">
     <div class="bottom-sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
@@ -109,7 +121,7 @@
       <video id="recordedVideoPreview" controls playsinline style="width: 100%; border-radius: 15px; margin-bottom: 20px; max-height: 300px; background: #000;"></video>
       <div style="display: flex; gap: 10px;">
         <button class="sheet-btn danger" onclick="discardRecordedVideo()" style="flex: 1; justify-content: center; margin: 0;"><i class="fa-solid fa-trash"></i> Descartar</button>
-        <button class="sheet-btn" onclick="sendRecordedVideo()" style="flex: 2; justify-content: center; margin: 0; background: var(--primary); color: white; border-color: var(--primary);"><i class="fa-solid fa-paper-plane"></i> Enviar Vídeo</button>
+        <button class="sheet-btn" onclick="sendRecordedVideo()" style="flex: 2; justify-content: center; margin: 0; background: #0066ff; color: white; border-color: #0066ff;"><i class="fa-solid fa-paper-plane"></i> Enviar Vídeo</button>
       </div>
     </div>
   </div>
@@ -135,7 +147,7 @@
     <div class="bottom-sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
       <div class="sheet-title">Opções da Mensagem</div>
-      <button class="sheet-btn" onclick="prepareReplyFromOptions()" id="btnReplyOption" style="color: var(--neon); border-color: var(--neon);">
+      <button class="sheet-btn" onclick="prepareReplyFromOptions()" id="btnReplyOption" style="color: #0066ff; border-color: #0066ff;">
         <i class="fa-solid fa-reply"></i> Responder
       </button>
       <button class="sheet-btn danger" onclick="confirmDeleteSingleMessage()" id="btnDeleteOption">
@@ -148,6 +160,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/supabase.js"></script>
   <script src="../js/calls.js"></script>
-  <script src="../js/pages/conversa.part1.js"></script>
+  <!-- IMPORTANTE: O JS DA CONVERSA É CARREGADO AQUI -->
+  <script src="../js/pages/conversa.part1.js?v=2"></script>
 </body>
 </html>

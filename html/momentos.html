@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#030712">
+  <title>FLY · Momentos</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/pages/momentos.css">
+</head>
+<body>
+
+  <header class="momentos-header">
+    <i class="fa-solid fa-arrow-left" onclick="window.location.href='home.html'"></i>
+    <h1>Momentos</h1>
+    <i class="fa-solid fa-plus" onclick="openCreateStory()" title="Criar Momento"></i>
+  </header>
+
+  <div class="momentos-list" id="momentosList">
+    <div class="skeleton-story">
+      <div class="skeleton-story-avatar"></div>
+      <div class="skeleton-story-info">
+        <div class="skeleton-story-name"></div>
+        <div class="skeleton-story-time"></div>
+      </div>
+    </div>
+    <div class="skeleton-story">
+      <div class="skeleton-story-avatar"></div>
+      <div class="skeleton-story-info">
+        <div class="skeleton-story-name"></div>
+        <div class="skeleton-story-time"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-momentos" id="emptyMomentos" style="display: none;">
+    <i class="fa-regular fa-images"></i>
+    <h3>Ainda não há Momentos</h3>
+    <p>Sê o primeiro a partilhar um momento com os teus amigos!</p>
+    <button onclick="openCreateStory()"><i class="fa-solid fa-plus"></i> Criar Momento</button>
+  </div>
+
+  <!-- VIEWER FULLSCREEN -->
+  <div class="story-viewer" id="storyViewer">
+    <div class="story-progress" id="storyProgress"></div>
+    <div class="story-header">
+      <div class="story-author">
+        <img id="storyAuthorAvatar" src="../assets/default-avatar.png">
+        <div>
+          <span id="storyAuthorName">Utilizador</span>
+          <span id="storyTime" class="story-time">Agora</span>
+        </div>
+      </div>
+      <i class="fa-solid fa-xmark story-close" onclick="closeViewer()"></i>
+    </div>
+    <div class="story-media-container">
+      <img id="storyImg" style="display: none;">
+      <video id="storyVid" autoplay playsinline style="display: none;"></video>
+    </div>
+    
+    <!-- Reações acumuladas (aparece quando há) -->
+    <div class="story-reactions-bar" id="storyReactionsBar" style="display: none;"></div>
+
+    <div class="story-footer" id="storyFooter">
+      <button class="story-reaction-btn" onclick="reactToStory('❤️', this)"><i class="fa-regular fa-heart"></i></button>
+      <button class="story-reaction-btn" onclick="reactToStory('🔥', this)"><i class="fa-solid fa-fire"></i></button>
+      <button class="story-reaction-btn" onclick="reactToStory('😂', this)"><i class="fa-regular fa-face-laugh-squint"></i></button>
+      <button class="story-nav-btn prev" onclick="prevStory()"><i class="fa-solid fa-chevron-left"></i></button>
+      <button class="story-nav-btn next" onclick="nextStory()"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+
+    <!-- Footer alternativo para "minha story" -->
+    <div class="story-footer-owner" id="storyFooterOwner" style="display: none;">
+      <button class="story-views-btn" onclick="openViewersModal()">
+        <i class="fa-solid fa-eye"></i> <span id="storyViewsCount">0</span> visualizações
+      </button>
+      <button class="story-nav-btn prev" onclick="prevStory()"><i class="fa-solid fa-chevron-left"></i></button>
+      <button class="story-nav-btn next" onclick="nextStory()"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+  </div>
+
+  <!-- MODAL: VER QUEM VIU -->
+  <div class="modal-overlay" id="viewersModal" onclick="closeViewersModal(event)">
+    <div class="modal-content viewers-modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-eye"></i> Quem viu</h3>
+        <i class="fa-solid fa-xmark" onclick="closeViewersModal()"></i>
+      </div>
+      <div class="viewers-list" id="viewersList">
+        <p style="text-align: center; color: var(--text-muted);">A carregar...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CRIAR MOMENTO -->
+  <div class="modal-overlay" id="createStoryModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Criar Momento</h3>
+        <i class="fa-solid fa-xmark" onclick="closeCreateStory()"></i>
+      </div>
+      
+      <div class="story-upload-area" onclick="document.getElementById('storyMediaInput').click()">
+        <img id="storyPreviewImg" style="display: none;">
+        <video id="storyPreviewVideo" controls playsinline style="display: none;"></video>
+        <div id="storyUploadPlaceholder">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>Toque para escolher uma foto ou vídeo</span>
+        </div>
+      </div>
+      <input type="file" id="storyMediaInput" accept="image/*,video/*" style="display: none;" onchange="previewStory(event)">
+
+      <button class="btn-publish-story" onclick="publishStory()" id="btnPublishStory" disabled>
+        <i class="fa-solid fa-paper-plane"></i> Publicar Momento
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/pages/momentos.part1.js"></script>
+</body>
+</html>
