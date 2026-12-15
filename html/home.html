@@ -10,7 +10,6 @@
 </head>
 <body>
 
-  <!-- TOP BAR SHORTS (SEM SETA) -->
   <div class="shorts-top-bar">
     <div class="top-left">
       <span class="shorts-title">FLY</span>
@@ -22,7 +21,6 @@
     </div>
   </div>
 
-  <!-- ✅ TABS: Para Ti / Seguindo -->
   <div class="feed-tabs-container">
     <button class="feed-tab active" id="tabParaTi" onclick="switchFeedTab('parati')">
       <i class="fa-solid fa-wand-magic-sparkles"></i> Para Ti
@@ -32,15 +30,12 @@
     </button>
   </div>
 
-  <!-- ✅ BANNER DE BATALHAS ATIVAS -->
   <div id="battleBannerContainer" style="display: none;">
     <div class="battle-banner" id="battleBanner"></div>
   </div>
 
-  <!-- FEED TIKTOK -->
   <div class="feed-tiktok" id="feedContainer"></div>
   
-  <!-- SELETOR DE REAÇÕES -->
   <div class="reaction-picker" id="reactionPicker">
     <div class="reaction" onclick="submitReaction('❤️', this)">❤️</div>
     <div class="reaction" onclick="submitReaction('😂', this)">😂</div>
@@ -51,17 +46,40 @@
     <div class="reaction" onclick="submitReaction('🔥', this)">🔥</div>
   </div>
 
-  <!-- BOTTOM NAV (3 BOTÕES, CRIAR NO CENTRO) -->
+  <!-- ✅ BOTTOM NAV com badge + long-press + scroll-to-top -->
   <nav class="bottom-nav-new">
-    <a href="home.html" class="nav-item-new active"><i class="fa-solid fa-house"></i><span>Início</span></a>
-    <div class="nav-item-new create-btn-wrapper" onclick="openModal()">
+    <a href="home.html" class="nav-item-new active" onclick="return handleInicioClick(event)">
+      <i class="fa-solid fa-house"></i>
+      <span>Início</span>
+      <span id="chat-badge" class="nav-badge" style="display:none;">0</span>
+    </a>
+    <div class="nav-item-new create-btn-wrapper"
+         role="button"
+         tabindex="0"
+         aria-label="Criar"
+         onclick="return handleCreateClick(event)">
       <div class="create-btn"><i class="fa-solid fa-plus"></i></div>
       <span>Criar</span>
     </div>
-    <a href="explorar.html" class="nav-item-new"><i class="fa-solid fa-compass"></i><span>Explorar</span></a>
+    <a href="explorar.html" class="nav-item-new">
+      <i class="fa-solid fa-compass"></i>
+      <span>Explorar</span>
+    </a>
   </nav>
 
-  <!-- MENU BOTTOM SHEET -->
+  <!-- ✅ QUICK CREATE MENU (long-press no "+") -->
+  <div class="bottom-sheet-overlay" id="quickCreateMenu" onclick="closeQuickCreateMenu(event)">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Criar</div>
+      <button class="sheet-btn" onclick="quickCreate('post')"><i class="fa-solid fa-pen-to-square"></i> Publicação</button>
+      <button class="sheet-btn" onclick="quickCreate('story')"><i class="fa-solid fa-camera"></i> Momento</button>
+      <button class="sheet-btn" onclick="quickCreate('live')"><i class="fa-solid fa-video"></i> Iniciar Live</button>
+      <button class="sheet-btn" onclick="quickCreate('duel')"><i class="fa-solid fa-trophy"></i> Criar Duelo</button>
+      <button class="sheet-btn cancel" onclick="closeQuickCreateMenu()">Cancelar</button>
+    </div>
+  </div>
+
   <div class="bottom-sheet-overlay" id="headerMenuOverlay" onclick="closeHeaderMenu(event)">
     <div class="bottom-sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
@@ -80,7 +98,6 @@
     </div>
   </div>
 
-  <!-- MOMENTOS VIEWER (legacy — a página própria momentos.html substitui) -->
   <div class="story-viewer" id="storyViewer">
     <div class="story-progress" id="storyProgress"></div>
     <i class="fa-solid fa-xmark story-close" onclick="closeStory()"></i>
@@ -88,7 +105,6 @@
     <video id="storyVid" controls playsinline style="display: none;"></video>
   </div>
 
-  <!-- MODAL CRIAR PUBLICAÇÃO -->
   <div class="modal-overlay" id="createModal">
     <div class="modal-content">
       <div class="modal-header"><h3 id="modalTitle">Criar Publicação</h3><i class="fa-solid fa-xmark" onclick="closeModal()"></i></div>
@@ -114,7 +130,6 @@
     </div>
   </div>
 
-  <!-- MODAL PESQUISA -->
   <div class="modal-overlay" id="searchModal">
     <div class="modal-content">
       <div class="modal-header"><h3>Pesquisar</h3><i class="fa-solid fa-xmark" onclick="closeSearchModal()"></i></div>
@@ -129,7 +144,6 @@
     </div>
   </div>
 
-  <!-- MODAL QUALIDADE VÍDEO -->
   <div class="bottom-sheet-overlay" id="qualityModal" onclick="closeQualityModal(event)">
     <div class="bottom-sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
@@ -142,7 +156,6 @@
     </div>
   </div>
 
-  <!-- LIGHTBOX -->
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
     <i class="fa-solid fa-xmark lightbox-close"></i>
     <img id="lightboxImg" style="display: none;">
@@ -150,7 +163,6 @@
     <audio id="lightboxAudio" controls style="display: none; width: 80%; max-width: 400px;"></audio>
   </div>
 
-  <!-- SHARE SHEET -->
   <div class="share-sheet" id="shareSheet" onclick="closeShareSheet(event)">
     <div class="share-sheet-content" onclick="event.stopPropagation()">
       <div class="action-sheet-handle"></div>
@@ -167,7 +179,6 @@
     </div>
   </div>
 
-  <!-- REMIX STUDIO -->
   <div class="modal-overlay remix-studio-overlay" id="remixStudio" style="display:none;">
     <div class="modal-content remix-studio-content">
       <div class="modal-header"><h3>FLY Remix</h3><i class="fa-solid fa-xmark" onclick="closeRemixStudio()" role="button" aria-label="Fechar"></i></div>
@@ -195,5 +206,6 @@
   <script src="../js/calls.js?v=25"></script>
   <script src="../js/utils.js?v=25"></script>
   <script src="../js/pages/home.part1.js?v=27"></script>
+  <script src="../js/pages/nav-extras.js?v=1"></script>
 </body>
 </html>
