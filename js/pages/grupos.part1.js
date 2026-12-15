@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════
-   FLY · Grupos (Lista + Criar) v1.0
+   FLY · Grupos (Lista + Criar) v1.1
+   Fix: URLs vazias ("" não null) causavam erro
    ═══════════════════════════════════════════════ */
 
 let currentUser = null;
@@ -70,9 +71,16 @@ function renderGroups() {
 
 function renderGroupCard(g) {
   const initial = (g.name || 'G').charAt(0).toUpperCase();
-  const avatarHtml = g.avatar_url || g.cover_url
-    ? `<img src="${escapeHtml(g.avatar_url || g.cover_url)}" class="group-card-avatar" onerror="this.outerHTML='<div class=&quot;group-card-avatar&quot;>${initial}</div>'">`
+  
+  // ✅ FIX: só usa a URL se não for vazia ("" ou espaços)
+  const imgSrc = (g.avatar_url && g.avatar_url.trim()) 
+              || (g.cover_url && g.cover_url.trim()) 
+              || '';
+  
+  const avatarHtml = imgSrc
+    ? `<img src="${escapeHtml(imgSrc)}" class="group-card-avatar" onerror="this.outerHTML='<div class=&quot;group-card-avatar&quot;>${initial}</div>'">`
     : `<div class="group-card-avatar">${initial}</div>`;
+  
   const lockIcon = g.is_private ? '<i class="fa-solid fa-lock"></i>' : '';
   return `
     <div class="group-card" onclick="openGroup('${g.id}')">
@@ -224,7 +232,6 @@ async function createGroup() {
     return;
   }
 
-  // Trigger já adiciona o criador como admin. Vamos esperar um tick e redirecionar.
   showToast('Grupo criado!', 'success');
   setTimeout(() => {
     window.location.href = `grupo.html?id=${created.id}`;
